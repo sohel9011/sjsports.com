@@ -1,0 +1,6 @@
+{
+  "name": "SJ Sports — Modern Fashion & Sportswear",
+  "description": "Bangladesh's modern athletic & minimalist fashion storefront with multi-variant ordering, Steadfast Courier integration, live order tracking, and 18-tab admin dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
