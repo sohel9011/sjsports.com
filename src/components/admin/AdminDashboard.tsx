@@ -57,6 +57,7 @@ import { formatBDT } from '../../lib/i18n';
 import {
   checkGoogleRedirectResult,
   signInWithGoogle,
+  signOutFirebase,
   syncProductToFirestore,
   syncSettingsToFirestore,
 } from '../../lib/firebase';
@@ -308,7 +309,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           setAuthMethod('google');
           await loadDashboard(json.token);
         } else {
-          setAuthError(json.error || 'Unauthorized Google account');
+          await signOutFirebase().catch(() => {});
+          setAuthError(json.error || 'Only the authorized admin Google account can sign in here.');
         }
       } catch (err) {
         setAuthError(err instanceof Error ? err.message : 'Google Sign-In failed');
@@ -397,7 +399,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       });
       const json = (await resp.json()) as { token?: string; error?: string };
       if (!resp.ok || !json.token) {
-        setAuthError(json.error || 'Unauthorized Google account');
+        await signOutFirebase().catch(() => {});
+        setAuthError(json.error || 'Only the authorized admin Google account can sign in here.');
         return;
       }
       setAdminToken(json.token);
@@ -562,10 +565,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <input
                 type="email"
                 required
-                autoComplete="email"
+                autoComplete="off"
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
-                placeholder="admin@example.com"
+                placeholder="Enter admin email"
                 className="w-full px-3.5 py-2.5 text-sm border border-neutral-300 rounded-xl focus:outline-none focus:border-neutral-900"
               />
             </div>
@@ -576,7 +579,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <input
                 type="password"
                 required
-                autoComplete="current-password"
+                autoComplete="new-password"
                 value={loginPassword}
                 onChange={(e) => setLoginPassword(e.target.value)}
                 placeholder="Enter admin password"

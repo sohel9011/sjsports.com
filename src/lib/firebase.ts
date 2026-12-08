@@ -101,19 +101,17 @@ export async function checkGoogleRedirectResult(): Promise<User | null> {
 }
 
 export async function signInWithGoogle(): Promise<User | null> {
-  const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-    navigator.userAgent || ''
-  );
-  if (isMobile) {
-    await signInWithRedirect(auth, googleProvider);
-    return null;
-  }
+  googleProvider.setCustomParameters({ prompt: 'select_account' });
   try {
     const result = await signInWithPopup(auth, googleProvider);
     return result.user;
   } catch (err) {
     const code = (err as { code?: string })?.code || '';
-    if (code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request') {
+    if (
+      code === 'auth/popup-blocked' ||
+      code === 'auth/cancelled-popup-request' ||
+      code === 'auth/operation-not-supported-in-this-environment'
+    ) {
       await signInWithRedirect(auth, googleProvider);
       return null;
     }
