@@ -1,7 +1,7 @@
 # Security Specification & Threat Model — SJ Sports
 
 ## 1. Data Invariants
-1. **Admin Isolation**: Only verified admins (`exists(/databases/$(database)/documents/admins/$(request.auth.uid))` or verified bootstrapped email `sohel901180@gmail.com`) can write to `products`, `product_private`, `categories`, `banners`, `site_settings`, `coupons`, `inventory_logs`, or read `newsletter` and `product_private`.
+1. **Admin Isolation**: Only verified admins (`exists(/databases/$(database)/documents/admins/$(request.auth.uid))` or verified bootstrapped email `sohel901190@gmail.com`) can write to `products`, `product_private`, `categories`, `banners`, `site_settings`, `coupons`, `inventory_logs`, or read `newsletter` and `product_private`.
 2. **PII Isolation**: Customer PII (`phone`, `address`, `email` in `orders` and `users/{uid}/private/{docId}`) is readable only by the owning user (`request.auth.uid`) or an admin. Public order tracking (`order_tracking/{orderId}`) exposes strictly non-PII status and courier tracking fields via single-document `get` only (no `list`).
 3. **Cost Price Isolation**: Wholesale/unit `costPrice` is stored exclusively in `product_private/{productId}` and blocked from public reads.
 4. **Order Integrity**: Authenticated customers may only create orders with `userId == request.auth.uid`, `status == 'pending'`, `paymentVerified == false`, and `createdAt == request.time`. Customers may only update their own order to `status == 'cancelled'` while `existing().status == 'pending'`.
@@ -9,7 +9,7 @@
 6. **Temporal & ID Hardening**: All document IDs match `^[a-zA-Z0-9_\\-]+$` (`<= 128` chars) and all timestamps match `request.time`.
 
 ## 2. The "Dirty Dozen" Adversarial Payloads
-1. **Unverified Admin Email Spoof**: Request with `email == 'sohel901180@gmail.com'` and `email_verified == false` attempting to write `/products/p1` -> `PERMISSION_DENIED`.
+1. **Unverified Admin Email Spoof**: Request with `email == 'sohel901190@gmail.com'` and `email_verified == false` attempting to write `/products/p1` -> `PERMISSION_DENIED`.
 2. **Shadow Field Injection on Order**: Authenticated user creating `/orders/ord_1` with extra `isAdmin: true` or `paymentVerified: true` -> `PERMISSION_DENIED`.
 3. **Identity Spoofing on Order**: Authenticated user `uid_A` creating `/orders/ord_2` with `userId: 'uid_B'` -> `PERMISSION_DENIED`.
 4. **Customer Self-Approving Review**: Authenticated user creating `/reviews/rev_1` with `approved: true` -> `PERMISSION_DENIED`.

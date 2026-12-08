@@ -315,6 +315,38 @@
     .footer-site {
       background: #111827; color: #E5E7EB; margin-top: 64px; padding: 48px 0 28px;
     }
+    /* Floating Social Dock (WhatsApp + Facebook) */
+    .floating-social-dock {
+      position: fixed; right: 16px; bottom: 20px; z-index: 60;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .float-soc-btn {
+      width: 48px; height: 48px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: #fff; box-shadow: 0 10px 25px rgba(0,0,0,0.22);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .float-soc-btn:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 14px 30px rgba(0,0,0,0.28); }
+    .float-soc-btn--wa { background: #25D366; }
+    .float-soc-btn--fb { background: #1877F2; }
+    @media (max-width: 640px) {
+      .floating-social-dock { right: 12px; bottom: 16px; gap: 8px; }
+      .float-soc-btn { width: 44px; height: 44px; }
+      .toast-box { bottom: 72px; }
+    }
+    /* Footer Social & BD Payment Buttons */
+    .footer-social-grid, .footer-pay-grid {
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .footer-social-btn, .footer-pay-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+      color: #fff; transition: transform 0.14s ease, opacity 0.14s ease;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .footer-social-btn:hover, .footer-pay-btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .footer-pay-btn--bkash { background: #E2136E; }
+    .footer-pay-btn--nagad { background: #EC1C24; }
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; }
@@ -649,22 +681,22 @@
         },
         paymentConfig: {
           cod: { enabled: true, instructionsBn: 'পণ্য হাতে পেয়ে ডেলিভারিম্যানের কাছে ক্যাশ পরিশোধ করুন।', instructionsEn: 'Pay in cash directly to the delivery rider upon receiving your parcel.' },
-          bkash: { enabled: true, accountNumber: '01700-000000', accountName: 'SJ Sports Merchant', instructionsBn: 'বিকাশ Send Money বা Payment করে নিচে Transaction ID দিন।', instructionsEn: 'Send Money or Pay via bKash and enter the Transaction ID below.' },
-          nagad: { enabled: true, accountNumber: '01800-000000', accountName: 'SJ Sports Nagad', instructionsBn: 'নগদ নম্বরে পেমেন্ট করে Transaction ID দিন।', instructionsEn: 'Complete payment to our Nagad number and provide your Transaction ID.' },
+          bkash: { enabled: true, accountNumber: '01789637029', accountName: 'bKash Personal / Payment', instructionsBn: 'বিকাশ Send Money বা Payment করে নিচে Transaction ID দিন।', instructionsEn: 'Send Money or Pay via bKash and enter the Transaction ID below.' },
+          nagad: { enabled: true, accountNumber: '01604703820', accountName: 'Nagad Personal / Payment', instructionsBn: 'নগদ নম্বরে পেমেন্ট করে Transaction ID দিন।', instructionsEn: 'Complete payment to our Nagad number and provide your Transaction ID.' },
           rocket: { enabled: true, accountNumber: '01900-000000-5', accountName: 'SJ Sports Rocket', instructionsBn: 'রকেট অ্যাকাউন্টে পেমেন্ট করে Transaction ID দিন।', instructionsEn: 'Pay to our Rocket account and provide the Transaction ID.' },
           bank: { enabled: true, accountNumber: 'AC: 1234-567890-01 · City Bank (Banani Branch)', accountName: 'SJ Sports Bangladesh', instructionsBn: 'ব্যাংক ট্রান্সফার / BEFTN রেফারেন্স নম্বর নিচে লিখুন।', instructionsEn: 'Enter your bank transfer reference / slip number below.' }
         },
         socialConfig: {
-          whatsapp: '8801700000000',
-          facebook: 'https://facebook.com',
-          tiktok: 'https://tiktok.com',
-          instagram: 'https://instagram.com',
-          youtube: 'https://youtube.com'
+          whatsapp: '8801604703820',
+          facebook: 'https://www.facebook.com/profile.php?id=61582416454164',
+          tiktok: 'https://www.tiktok.com/@msafashion20?_r=1&_t=ZS-9C3VcqcfDwy',
+          instagram: '',
+          youtube: 'https://youtube.com/@msfashion20?si=FQeeDNKdNXFfzoZb'
         },
         socialPosts: [
-          { id: 'soc-1', platform: 'instagram', titleBn: 'ঢাকা রুফটপ ক্যাম্পেইন লুকবুক', titleEn: 'Dhaka Rooftop Campaign Lookbook', image: '/images/hero_athletic_editorial_1796726595281.jpg', link: 'https://instagram.com' },
-          { id: 'soc-2', platform: 'tiktok', titleBn: '৪২০ জিএসএম ফ্লিস আনবক্সিং', titleEn: '420GSM Fleece Heavyweight Unboxing', image: '/images/product_oversized_hoodie_1796726596424.jpg', link: 'https://tiktok.com' },
-          { id: 'soc-3', platform: 'facebook', titleBn: 'নতুন উইমেন্স সেজ কালেকশন', titleEn: 'New Women Sage Activewear Drop', image: '/images/product_womens_activewear_1796726598168.jpg', link: 'https://facebook.com' }
+          { id: 'soc-1', platform: 'youtube', titleBn: 'নতুন কালেকশন ভিডিও রিভিউ', titleEn: 'Latest Collection Video Lookbook', image: '/images/hero_athletic_editorial_1796726595281.jpg', link: 'https://youtube.com/@msfashion20?si=FQeeDNKdNXFfzoZb' },
+          { id: 'soc-2', platform: 'tiktok', titleBn: '৪২০ জিএসএম ফ্লিস আনবক্সিং', titleEn: '420GSM Fleece Heavyweight Unboxing', image: '/images/product_oversized_hoodie_1796726596424.jpg', link: 'https://www.tiktok.com/@msafashion20?_r=1&_t=ZS-9C3VcqcfDwy' },
+          { id: 'soc-3', platform: 'facebook', titleBn: 'নতুন উইমেন্স সেজ কালেকশন', titleEn: 'New Women Sage Activewear Drop', image: '/images/product_womens_activewear_1796726598168.jpg', link: 'https://www.facebook.com/profile.php?id=61582416454164' }
         ],
         updatedAt: NOW
       }
@@ -745,7 +777,7 @@
     const DEFAULT_IMG = '/images/product_tech_jersey_1796726595985.jpg';
     const DEFAULT_HERO = '/images/hero_athletic_editorial_1796726595281.jpg';
     const DEFAULT_LOGO = 'https://i.imgur.com/ZV2ww0p.png';
-    const ADMIN_EMAILS = ['sohel901180@gmail.com'];
+    const ADMIN_EMAILS = ['sohel901190@gmail.com'];
     const INLINE_SVG_PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500"><rect width="400" height="500" fill="#F3F4F6"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="bold" fill="#6B7280">SJ SPORTS</text></svg>'
     );
@@ -843,6 +875,28 @@
       if (cat.settings) {
         cat.settings.logoUrl = safeUrl(cat.settings.logoUrl, DEFAULT_LOGO);
         cat.settings.faviconUrl = safeUrl(cat.settings.faviconUrl, DEFAULT_LOGO);
+        const defPm = DEFAULT_CATALOG.settings.paymentConfig;
+        if (!cat.settings.paymentConfig) cat.settings.paymentConfig = clone(defPm);
+        if (!cat.settings.paymentConfig.bkash || cat.settings.paymentConfig.bkash.accountNumber === '01700-000000') {
+          cat.settings.paymentConfig.bkash = clone(defPm.bkash);
+        }
+        if (!cat.settings.paymentConfig.nagad || cat.settings.paymentConfig.nagad.accountNumber === '01800-000000') {
+          cat.settings.paymentConfig.nagad = clone(defPm.nagad);
+        }
+        const defSoc = DEFAULT_CATALOG.settings.socialConfig;
+        if (!cat.settings.socialConfig) cat.settings.socialConfig = clone(defSoc);
+        if (!cat.settings.socialConfig.whatsapp || cat.settings.socialConfig.whatsapp === '8801700000000') {
+          cat.settings.socialConfig.whatsapp = defSoc.whatsapp;
+        }
+        if (!cat.settings.socialConfig.facebook || cat.settings.socialConfig.facebook === 'https://facebook.com') {
+          cat.settings.socialConfig.facebook = defSoc.facebook;
+        }
+        if (!cat.settings.socialConfig.tiktok || cat.settings.socialConfig.tiktok === 'https://tiktok.com') {
+          cat.settings.socialConfig.tiktok = defSoc.tiktok;
+        }
+        if (!cat.settings.socialConfig.youtube || cat.settings.socialConfig.youtube === 'https://youtube.com') {
+          cat.settings.socialConfig.youtube = defSoc.youtube;
+        }
         if (Array.isArray(cat.settings.socialPosts)) {
           cat.settings.socialPosts = cat.settings.socialPosts.map(function (sp) {
             return Object.assign({}, sp, { image: safeUrl(sp && sp.image, DEFAULT_HERO) });
@@ -1469,7 +1523,7 @@
       }
     }
 
-    // Dynamic Firebase Loader (Never blocks initial render!)
+    // Dynamic Firebase Loader (Zero-Read High-Traffic Ad Mode: 0 Firestore reads for visitors!)
     async function initFirebase() {
       try {
         const [appMod, authMod, fsMod] = await Promise.all([
@@ -1482,18 +1536,55 @@
         const db = fsMod.getFirestore(app, FIREBASE_CONFIG.firestoreDatabaseId);
         state.fb = { ready: true, authReady: false, auth: auth, db: db, fsMod: fsMod, authMod: authMod, publicUnsubs: [], adminUnsubs: [], productCreatedAts: {}, seededChecked: false };
 
-        testFirebaseConnection();
-        startRealtimeFirestoreSync();
+        // Complete mobile Google Sign-In redirect if returning from Google auth
+        try {
+          const redir = await authMod.getRedirectResult(auth);
+          if (redir && redir.user) {
+            state.fbUser = redir.user;
+            state.fbToken = await redir.user.getIdToken();
+            if (state.route === 'admin') {
+              let backendAdminOk = false;
+              if (!isStaticSubpathHost()) {
+                try {
+                  const j = await adminApi('/api/admin/google-session', { method: 'POST', body: JSON.stringify({ idToken: state.fbToken }) });
+                  state.admin.token = j.token;
+                  backendAdminOk = true;
+                } catch {}
+              }
+              if (backendAdminOk || isAuthorizedAdminEmail(redir.user.email)) {
+                state.admin.googleMode = true;
+                state.admin.loginError = '';
+                await loadAdminDashboard();
+              } else {
+                state.admin.loginError = state.lang === 'bn' ? 'অনুমোদিত অ্যাডমিন অ্যাকাউন্ট নয়।' : 'Unauthorized Google account.';
+              }
+            }
+          }
+        } catch (redirErr) {
+          if (redirErr && redirErr.code === 'auth/unauthorized-domain') {
+            state.authDomainError = (typeof window !== 'undefined' && window.location && window.location.hostname) || 'current-domain';
+          }
+        }
 
+        // High-Traffic Ad Mode: Do NOT open Firestore listeners for anonymous visitors
+        // Storefront traffic reads from /api/catalog (Express RAM) + /catalog.json + localStorage + SSE.
         authMod.onAuthStateChanged(auth, async function (u) {
           state.fb.authReady = true;
           state.fbUser = u || null;
           if (u) {
             try { state.fbToken = await u.getIdToken(); } catch {}
             await loadCustomerAccountData();
-            if (isFirebaseAdminSession()) {
+            if (state.route === 'admin' && isFirebaseAdminSession()) {
+              if (!state.admin.token && !isStaticSubpathHost()) {
+                try {
+                  const j = await adminApi('/api/admin/google-session', { method: 'POST', body: JSON.stringify({ idToken: state.fbToken }) });
+                  state.admin.token = j.token;
+                } catch {}
+              }
+              state.admin.googleMode = true;
               await seedFirestoreDefaultsIfEmpty();
-              if (state.route === 'admin') startAdminRealtimeListeners();
+              startAdminRealtimeListeners();
+              if (!state.admin.data) await loadAdminDashboard();
             }
           } else {
             state.fbToken = null;
@@ -1507,23 +1598,27 @@
     }
 
     async function syncFromFirestore() {
-      startRealtimeFirestoreSync();
+      if (isFirebaseAdminSession()) startRealtimeFirestoreSync();
     }
 
     async function fetchServerCatalog() {
-      try {
-        let resp = await fetch('/api/catalog', { cache: 'no-store' });
-        if (!resp.ok) return;
-        const ct = resp.headers.get('content-type') || '';
-        if (ct.indexOf('json') === -1) return;
-        const data = await resp.json();
-        if (data && Array.isArray(data.products)) {
-          state.catalog = normalizeCatalogData(data);
-          writeJson(CACHE_KEY, state.catalog);
-          applyThemeSettings();
-          render();
-        }
-      } catch {}
+      const urls = isStaticSubpathHost() ? ['/catalog.json'] : ['/api/catalog', '/catalog.json'];
+      for (let i = 0; i < urls.length; i++) {
+        try {
+          const resp = await fetch(urls[i], { cache: 'no-store' });
+          if (!resp.ok) continue;
+          const ct = resp.headers.get('content-type') || '';
+          if (ct.indexOf('json') === -1) continue;
+          const data = await resp.json();
+          if (data && Array.isArray(data.products)) {
+            state.catalog = normalizeCatalogData(data);
+            writeJson(CACHE_KEY, state.catalog);
+            applyThemeSettings();
+            render();
+            return;
+          }
+        } catch {}
+      }
     }
 
     async function loadCustomerAccountData() {
@@ -1610,6 +1705,25 @@
       state.authError = '';
       const { auth, authMod } = state.fb;
       const provider = new authMod.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      const isMobileUa = /Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i.test(navigator.userAgent || '');
+      if (isMobileUa) {
+        try {
+          await authMod.signInWithRedirect(auth, provider);
+          return null;
+        } catch (mErr) {
+          if (mErr && mErr.code === 'auth/unauthorized-domain') {
+            state.authDomainError = (typeof window !== 'undefined' && window.location && window.location.hostname) || 'current-domain';
+            if (state.route === 'admin') {
+              state.admin.loginError = state.lang === 'bn'
+                ? 'এই ডোমেইনে Google লগইন অনুমোদিত নয়। নিচের ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।'
+                : 'Google Sign-In is not authorized on this domain yet. Please use Admin Email + Password below.';
+            }
+            render();
+            return null;
+          }
+        }
+      }
       try {
         const res = await authMod.signInWithPopup(auth, provider);
         state.fbUser = res.user;
@@ -1623,13 +1737,15 @@
           state.authDomainError = (typeof window !== 'undefined' && window.location && window.location.hostname) || 'current-domain';
           if (state.route === 'admin') {
             state.admin.loginError = state.lang === 'bn'
-              ? 'এই ডোমেইনে Google লগইন অনুমোদিত নয়। নিচের ডোমেইনটি Firebase Authorized Domains-এ যোগ করুন অথবা অ্যাডমিন ইমেইল ও পাসকোড ব্যবহার করুন।'
-              : 'Google Sign-In is not authorized on this domain yet. Add it in Firebase Authorized Domains or use Admin Email + Passcode.';
+              ? 'এই ডোমেইনে Google লগইন অনুমোদিত নয়। নিচের ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন অথবা ডোমেইনটি Firebase Authorized Domains-এ যোগ করুন।'
+              : 'Google Sign-In is not authorized on this domain yet. Use Admin Email + Password below or add it in Firebase Authorized Domains.';
           }
           toast(state.lang === 'bn' ? 'ডোমেইনটি Firebase Authorized Domains-এ যোগ নেই' : 'Unauthorized domain for Google Sign-In');
           render();
-        } else if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
-          await authMod.signInWithRedirect(auth, provider);
+        } else if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+          try {
+            await authMod.signInWithRedirect(auth, provider);
+          } catch {}
         } else {
           const msg = (err && err.message) ? err.message : 'Google Sign-In failed';
           if (state.route === 'admin') state.admin.loginError = msg;
@@ -2243,7 +2359,12 @@
                   )).join('') +
                 '</div>' +
                 '<div style="margin-top:10px;padding:12px;background:#F9FAFB;border-radius:10px;border:1px solid var(--border);font-size:13px;">' +
-                  (pmCfg.accountNumber ? '<div class="font-mono" style="font-weight:700;margin-bottom:4px;">' + esc(pmCfg.accountNumber) + (pmCfg.accountName ? ' (' + esc(pmCfg.accountName) + ')' : '') + '</div>' : '') +
+                  (pmCfg.accountNumber ? (
+                    '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
+                      '<span class="font-mono" style="font-weight:800;font-size:14px;">' + esc(pmCfg.accountNumber) + (pmCfg.accountName ? ' (' + esc(pmCfg.accountName) + ')' : '') + '</span>' +
+                      '<button type="button" class="btn btn-outline btn-xs" data-action="copy-text" data-copy="' + esc(pmCfg.accountNumber) + '">' + (l === 'bn' ? 'নম্বর কপি' : 'Copy') + '</button>' +
+                    '</div>'
+                  ) : '') +
                   '<div style="color:#4B5563;">' + esc(l === 'bn' ? (pmCfg.instructionsBn || '') : (pmCfg.instructionsEn || '')) + '</div>' +
                   (state.checkoutPayment !== 'cod' ? '<div style="margin-top:8px;"><label class="label">' + esc(t.trxId) + '</label><input id="chk-trx" class="input" required placeholder="TrxID / Reference"></div>' : '') +
                 '</div>' +
@@ -2401,13 +2522,44 @@
       );
     }
 
+    function renderFloatingSocial() {
+      const s = state.catalog.settings || DEFAULT_CATALOG.settings;
+      const sc = s.socialConfig || DEFAULT_CATALOG.settings.socialConfig || {};
+      const waRaw = String(sc.whatsapp || '8801604703820').replace(/\D/g, '') || '8801604703820';
+      const waDigits = waRaw.startsWith('0') ? ('88' + waRaw) : waRaw;
+      const fbUrl = safeUrl(sc.facebook, 'https://www.facebook.com/profile.php?id=61582416454164');
+      const waSvg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.87 11.87 0 0012.05 0C5.47 0 .12 5.35.12 11.93c0 2.1.55 4.15 1.6 5.96L0 24l6.28-1.65a11.86 11.86 0 005.77 1.47h.01c6.58 0 11.93-5.35 11.93-11.93 0-3.19-1.24-6.19-3.47-8.41zm-8.47 18.33h-.01a9.89 9.89 0 01-5.04-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.9 9.9 0 01-1.52-5.26C2.15 6.48 6.59 2.04 12.05 2.04c2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 012.9 7c0 5.46-4.44 9.87-9.9 9.87zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>';
+      const fbSvg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M22.675 0h-21.35C.595 0 0 .593 0 1.326v21.348C0 23.406.595 24 1.325 24h11.495v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.324-.594 1.324-1.326V1.326C24 .593 23.405 0 22.675 0z"/></svg>';
+      return (
+        '<div class="floating-social-dock no-print">' +
+          '<a href="https://wa.me/' + esc(waDigits) + '" target="_blank" rel="noopener noreferrer" class="float-soc-btn float-soc-btn--wa" title="WhatsApp: 01604703820" aria-label="WhatsApp">' + waSvg + '</a>' +
+          (fbUrl ? '<a href="' + esc(fbUrl) + '" target="_blank" rel="noopener noreferrer" class="float-soc-btn float-soc-btn--fb" title="Facebook Page" aria-label="Facebook">' + fbSvg + '</a>' : '') +
+        '</div>'
+      );
+    }
+
     function renderFooter() {
       const l = state.lang;
       const t = T[l];
       const s = state.catalog.settings || DEFAULT_CATALOG.settings;
+      const sc = s.socialConfig || DEFAULT_CATALOG.settings.socialConfig || {};
+      const pm = s.paymentConfig || DEFAULT_CATALOG.settings.paymentConfig || {};
+      const waRaw = String(sc.whatsapp || '8801604703820').replace(/\D/g, '') || '8801604703820';
+      const waDigits = waRaw.startsWith('0') ? ('88' + waRaw) : waRaw;
+      const waDisplay = waDigits.startsWith('880') ? ('0' + waDigits.slice(3)) : waDigits;
+      const bkashNum = (pm.bkash && pm.bkash.accountNumber) || '01789637029';
+      const nagadNum = (pm.nagad && pm.nagad.accountNumber) || '01604703820';
+
+      const waIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.87 11.87 0 0012.05 0C5.47 0 .12 5.35.12 11.93c0 2.1.55 4.15 1.6 5.96L0 24l6.28-1.65a11.86 11.86 0 005.77 1.47h.01c6.58 0 11.93-5.35 11.93-11.93 0-3.19-1.24-6.19-3.47-8.41zm-8.47 18.33h-.01a9.89 9.89 0 01-5.04-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.9 9.9 0 01-1.52-5.26C2.15 6.48 6.59 2.04 12.05 2.04c2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 012.9 7c0 5.46-4.44 9.87-9.9 9.87zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>';
+      const fbIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M22.675 0h-21.35C.595 0 0 .593 0 1.326v21.348C0 23.406.595 24 1.325 24h11.495v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.324-.594 1.324-1.326V1.326C24 .593 23.405 0 22.675 0z"/></svg>';
+      const ytIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.19a3.02 3.02 0 00-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 00.5 6.19 31.4 31.4 0 000 12a31.4 31.4 0 00.5 5.81 3.02 3.02 0 002.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 002.12-2.14A31.4 31.4 0 0024 12a31.4 31.4 0 00-.5-5.81zM9.6 15.6V8.4L15.8 12 9.6 15.6z"/></svg>';
+      const ttIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1.04-.1z"/></svg>';
+      const bkashBadge = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><polygon points="3,5 12,11 9,20" fill="#fff"/><polygon points="12,11 21,6 15,15" fill="rgba(255,255,255,0.85)"/><polygon points="15,15 21,18 9,20" fill="rgba(255,255,255,0.65)"/></svg>';
+      const nagadBadge = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#fff"/><path d="M8 16V8l8 8V8" stroke="#EC1C24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
       return (
         '<footer class="footer-site no-print">' +
-          '<div class="container" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:28px;">' +
+          '<div class="container" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:28px;">' +
             '<div>' +
               '<div id="secret-footer-logo" style="display:inline-flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:10px;user-select:none;">' +
                 '<img src="' + esc(safeUrl(s.logoUrl, DEFAULT_LOGO)) + '"' + imgAttrs(DEFAULT_IMG) + ' style="width:36px;height:36px;object-fit:contain;border-radius:8px;background:#fff;padding:2px;" alt="logo">' +
@@ -2424,17 +2576,25 @@
               '</div>' +
             '</div>' +
             '<div>' +
-              '<strong style="display:block;margin-bottom:10px;color:#fff;">' + (l === 'bn' ? 'যোগাযোগ' : 'Connect') + '</strong>' +
-              '<div style="display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:#D1D5DB;">' +
-                (s.socialConfig && s.socialConfig.facebook ? '<a href="' + esc(safeUrl(s.socialConfig.facebook)) + '" target="_blank" rel="noopener">Facebook</a>' : '') +
-                (s.socialConfig && s.socialConfig.instagram ? '<a href="' + esc(safeUrl(s.socialConfig.instagram)) + '" target="_blank" rel="noopener">Instagram</a>' : '') +
-                (s.socialConfig && s.socialConfig.youtube ? '<a href="' + esc(safeUrl(s.socialConfig.youtube)) + '" target="_blank" rel="noopener">YouTube</a>' : '') +
+              '<strong style="display:block;margin-bottom:10px;color:#fff;">' + (l === 'bn' ? 'যোগাযোগ ও সোশ্যাল মিডিয়া' : 'Connect With Us') + '</strong>' +
+              '<div class="footer-social-grid">' +
+                '<a href="https://wa.me/' + esc(waDigits) + '" target="_blank" rel="noopener noreferrer" class="footer-social-btn" style="background:#16A34A;">' + waIcon + '<span>WhatsApp (' + esc(waDisplay) + ')</span></a>' +
+                (sc.facebook ? '<a href="' + esc(safeUrl(sc.facebook)) + '" target="_blank" rel="noopener noreferrer" class="footer-social-btn" style="background:#1877F2;">' + fbIcon + '<span>Facebook</span></a>' : '') +
+                (sc.youtube ? '<a href="' + esc(safeUrl(sc.youtube)) + '" target="_blank" rel="noopener noreferrer" class="footer-social-btn" style="background:#DC2626;">' + ytIcon + '<span>YouTube</span></a>' : '') +
+                (sc.tiktok ? '<a href="' + esc(safeUrl(sc.tiktok)) + '" target="_blank" rel="noopener noreferrer" class="footer-social-btn" style="background:#000000;border-color:#4B5563;">' + ttIcon + '<span>TikTok</span></a>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<strong style="display:block;margin-bottom:10px;color:#fff;">' + (l === 'bn' ? 'পেমেন্ট পার্টনার (ট্যাপ করে কপি করুন)' : 'Bangladesh Payments (Tap to Copy)') + '</strong>' +
+              '<div class="footer-pay-grid">' +
+                '<button type="button" class="footer-pay-btn footer-pay-btn--bkash" data-action="copy-text" data-copy="' + esc(bkashNum) + '">' + bkashBadge + '<span>bKash: ' + esc(bkashNum) + '</span></button>' +
+                '<button type="button" class="footer-pay-btn footer-pay-btn--nagad" data-action="copy-text" data-copy="' + esc(nagadNum) + '">' + nagadBadge + '<span>Nagad: ' + esc(nagadNum) + '</span></button>' +
               '</div>' +
             '</div>' +
           '</div>' +
           '<div class="container" style="margin-top:28px;padding-top:16px;border-top:1px solid #374151;font-size:12px;color:#9CA3AF;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">' +
             '<span>© ' + new Date().getFullYear() + ' ' + esc(s.brandName) + '</span>' +
-            '<span>Bangladesh Nationwide Delivery</span>' +
+            '<span>Bangladesh Nationwide Delivery · Cash on Delivery</span>' +
           '</div>' +
         '</footer>'
       );
@@ -3017,21 +3177,20 @@
     }
 
     function makeEmptyEditingProduct() {
-      const cats = (state.admin.data && state.admin.data.categories) || state.catalog.categories || [];
       return {
         id: '', nameBn: '', nameEn: '', descriptionBn: '', descriptionEn: '',
-        categorySlug: (cats[0] && cats[0].slug) || 'mens-athletic',
-        regularPrice: 1500, salePrice: 1200, wholesalePrice: 0, costPrice: 700,
-        stock: 25, sizes: ['M', 'L', 'XL'], colors: ['Black'],
-        images: [{ url: DEFAULT_IMG, colorName: 'Black', colorHex: '#111827' }],
-        youtubeUrl: '', sections: ['new_arrivals'], sku: 'SJ-' + Date.now().toString().slice(-4), active: true
+        categorySlug: '',
+        regularPrice: '', salePrice: '', wholesalePrice: '', costPrice: '',
+        stock: '', sizes: [], colors: [],
+        images: [{ url: '', colorName: '', colorHex: '#111827' }],
+        youtubeUrl: '', sections: [], sku: '', active: true
       };
     }
 
     function ensureEditingProduct() {
       if (!state.admin.editingProduct) state.admin.editingProduct = makeEmptyEditingProduct();
       if (!Array.isArray(state.admin.editingProduct.images) || !state.admin.editingProduct.images.length) {
-        state.admin.editingProduct.images = [{ url: DEFAULT_IMG, colorName: 'Standard', colorHex: '#111827' }];
+        state.admin.editingProduct.images = [{ url: '', colorName: '', colorHex: '#111827' }];
       }
       return state.admin.editingProduct;
     }
@@ -3046,10 +3205,10 @@
       if (val('ep-descBn') !== null) ep.descriptionBn = val('ep-descBn');
       if (val('ep-descEn') !== null) ep.descriptionEn = val('ep-descEn');
       if (val('ep-cat') !== null) ep.categorySlug = val('ep-cat');
-      if (val('ep-reg') !== null) ep.regularPrice = Number(val('ep-reg') || 0);
-      if (val('ep-sale') !== null) ep.salePrice = Number(val('ep-sale') || 0);
-      if (val('ep-cost') !== null) ep.costPrice = Number(val('ep-cost') || 0);
-      if (val('ep-stock') !== null) ep.stock = Number(val('ep-stock') || 0);
+      if (val('ep-reg') !== null) ep.regularPrice = val('ep-reg') === '' ? '' : Number(val('ep-reg'));
+      if (val('ep-sale') !== null) ep.salePrice = val('ep-sale') === '' ? '' : Number(val('ep-sale'));
+      if (val('ep-cost') !== null) ep.costPrice = val('ep-cost') === '' ? '' : Number(val('ep-cost'));
+      if (val('ep-stock') !== null) ep.stock = val('ep-stock') === '' ? '' : Number(val('ep-stock'));
       if (val('ep-sku') !== null) ep.sku = val('ep-sku');
       if (val('ep-yt') !== null) ep.youtubeUrl = val('ep-yt');
       if (val('ep-sizes') !== null) ep.sizes = val('ep-sizes').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
@@ -3062,8 +3221,8 @@
           const cn = row.querySelector('.adm-img-cname');
           const ch = row.querySelector('.adm-img-chex');
           return {
-            url: (u ? u.value.trim() : '') || DEFAULT_IMG,
-            colorName: (cn ? cn.value.trim() : '') || 'Standard',
+            url: (u ? u.value.trim() : ''),
+            colorName: (cn ? cn.value.trim() : ''),
             colorHex: (ch ? ch.value : '') || '#111827'
           };
         });
@@ -3206,6 +3365,13 @@
         const rev = (d.orders || []).filter(o => o.status !== 'cancelled').reduce((a, b) => a + Number(b.total || 0), 0);
         const lowStock = (d.products || []).filter(p => p.stock <= (s.lowStockThreshold || 10));
         return (
+          '<div class="card" style="padding:14px 16px;margin-bottom:16px;background:#ECFDF5;border-color:#A7F3D0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">' +
+            '<div>' +
+              '<strong style="color:#065F46;font-size:13.5px;">⚡ ' + (l === 'bn' ? 'হাই-ট্রাফিক অ্যাড মোড চালু আছে (দৈনিক কোটা সুরক্ষিত)' : 'High-Traffic Ad Mode Active (Daily Quota Protected)') + '</strong>' +
+              '<div style="font-size:12px;color:#047857;">' + (l === 'bn' ? 'হাজার হাজার অ্যাড ভিজিটর কোনো Firestore Read ছাড়াই দ্রুত সার্ভার ক্যাশ ও SSE থেকে স্টোর দেখতে পারবেন।' : 'Ad visitors load from Express Server RAM + SSE with 0 Firestore reads per visitor.') + '</div>' +
+            '</div>' +
+            '<span class="badge badge-green">0 Reads / Visitor</span>' +
+          '</div>' +
           '<div class="kpi-grid" style="margin-bottom:20px;">' +
             '<div class="card" style="padding:16px;"><div style="font-size:12px;color:var(--muted);">Total Revenue</div><div class="font-mono" style="font-size:22px;font-weight:800;">' + formatBDT(rev) + '</div></div>' +
             '<div class="card" style="padding:16px;"><div style="font-size:12px;color:var(--muted);">Total Orders</div><div class="font-mono" style="font-size:22px;font-weight:800;">' + (d.orders || []).length + '</div></div>' +
@@ -3250,32 +3416,39 @@
       if (tab === 'add_product') {
         const ep = ensureEditingProduct();
         const allSecs = ['mens', 'womens', 'new_arrivals', 'best_sellers', 'special', 'featured', 'trending', 'discount_deals', 'you_may_like'];
+        const regVal = (ep.regularPrice !== '' && ep.regularPrice !== undefined && ep.regularPrice !== null) ? String(ep.regularPrice) : '';
+        const saleVal = (ep.salePrice !== '' && ep.salePrice !== undefined && ep.salePrice !== null && Number(ep.salePrice) > 0) ? String(ep.salePrice) : '';
+        const costVal = (ep.costPrice !== '' && ep.costPrice !== undefined && ep.costPrice !== null && Number(ep.costPrice) > 0) ? String(ep.costPrice) : '';
+        const stockVal = (ep.stock !== '' && ep.stock !== undefined && ep.stock !== null) ? String(ep.stock) : '';
         return (
           '<form id="adm-product-form" class="card" style="padding:20px;display:grid;gap:14px;max-width:860px;">' +
-            '<h3 class="font-display" style="font-size:18px;font-weight:800;">' + (ep.id ? 'Edit Product: ' + esc(ep.id) : 'Add New Product') + '</h3>' +
+            '<h3 class="font-display" style="font-size:18px;font-weight:800;">' + (ep.id ? 'Edit Product: ' + esc(ep.id) : (l === 'bn' ? 'নতুন প্রোডাক্ট যোগ করুন (সব তথ্য নিজে পূরণ করুন)' : 'Add New Product (Manual Entry)')) + '</h3>' +
             '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">' +
-              '<div><label class="label">Name (Bangla)</label><input id="ep-nameBn" class="input" required value="' + esc(ep.nameBn) + '"></div>' +
-              '<div><label class="label">Name (English)</label><input id="ep-nameEn" class="input" required value="' + esc(ep.nameEn) + '"></div>' +
+              '<div><label class="label">Name (Bangla) *</label><input id="ep-nameBn" class="input" required placeholder="প্রোডাক্টের বাংলা নাম লিখুন" value="' + esc(ep.nameBn) + '"></div>' +
+              '<div><label class="label">Name (English) *</label><input id="ep-nameEn" class="input" required placeholder="Enter product English name" value="' + esc(ep.nameEn) + '"></div>' +
             '</div>' +
             '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">' +
-              '<div><label class="label">Description (Bangla)</label><textarea id="ep-descBn" class="textarea" rows="2">' + esc(ep.descriptionBn) + '</textarea></div>' +
-              '<div><label class="label">Description (English)</label><textarea id="ep-descEn" class="textarea" rows="2">' + esc(ep.descriptionEn) + '</textarea></div>' +
+              '<div><label class="label">Description (Bangla)</label><textarea id="ep-descBn" class="textarea" rows="2" placeholder="বাংলা বিবরণ লিখুন...">' + esc(ep.descriptionBn) + '</textarea></div>' +
+              '<div><label class="label">Description (English)</label><textarea id="ep-descEn" class="textarea" rows="2" placeholder="Write English description...">' + esc(ep.descriptionEn) + '</textarea></div>' +
             '</div>' +
             '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;">' +
-              '<div><label class="label">Category</label><select id="ep-cat" class="select">' + (d.categories || []).map(c => '<option value="' + esc(c.slug) + '"' + (ep.categorySlug === c.slug ? ' selected' : '') + '>' + esc(c.nameEn) + '</option>').join('') + '</select></div>' +
-              '<div><label class="label">Regular Price</label><input id="ep-reg" type="number" class="input" value="' + Number(ep.regularPrice || 0) + '"></div>' +
-              '<div><label class="label">Sale Price</label><input id="ep-sale" type="number" class="input" value="' + Number(ep.salePrice || 0) + '"></div>' +
-              '<div><label class="label">Cost Price</label><input id="ep-cost" type="number" class="input" value="' + Number(ep.costPrice || 0) + '"></div>' +
-              '<div><label class="label">Stock</label><input id="ep-stock" type="number" class="input" value="' + Number(ep.stock || 0) + '"></div>' +
-              '<div><label class="label">SKU</label><input id="ep-sku" class="input" value="' + esc(ep.sku) + '"></div>' +
+              '<div><label class="label">Category *</label><select id="ep-cat" class="select" required>' +
+                '<option value=""' + (!ep.categorySlug ? ' selected' : '') + '>-- Select Category --</option>' +
+                (d.categories || []).map(c => '<option value="' + esc(c.slug) + '"' + (ep.categorySlug === c.slug ? ' selected' : '') + '>' + esc(c.nameEn) + '</option>').join('') +
+              '</select></div>' +
+              '<div><label class="label">Regular Price *</label><input id="ep-reg" type="number" min="1" required class="input" placeholder="e.g. 1500" value="' + esc(regVal) + '"></div>' +
+              '<div><label class="label">Sale Price</label><input id="ep-sale" type="number" min="0" class="input" placeholder="e.g. 1200" value="' + esc(saleVal) + '"></div>' +
+              '<div><label class="label">Cost Price</label><input id="ep-cost" type="number" min="0" class="input" placeholder="e.g. 700" value="' + esc(costVal) + '"></div>' +
+              '<div><label class="label">Stock *</label><input id="ep-stock" type="number" min="0" required class="input" placeholder="e.g. 25" value="' + esc(stockVal) + '"></div>' +
+              '<div><label class="label">SKU</label><input id="ep-sku" class="input" placeholder="e.g. SJ-001" value="' + esc(ep.sku) + '"></div>' +
             '</div>' +
             '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">' +
-              '<div><label class="label">Sizes (comma separated)</label><input id="ep-sizes" class="input" value="' + esc((ep.sizes || []).join(', ')) + '"></div>' +
+              '<div><label class="label">Sizes (comma separated)</label><input id="ep-sizes" class="input" placeholder="M, L, XL" value="' + esc((ep.sizes || []).join(', ')) + '"></div>' +
               '<div><label class="label">YouTube Video URL</label><input id="ep-yt" class="input" placeholder="https://www.youtube.com/watch?v=..." value="' + esc(ep.youtubeUrl || '') + '"></div>' +
             '</div>' +
             '<div style="border:1px solid var(--border);border-radius:12px;padding:14px;background:#FAFAFA;display:grid;gap:10px;">' +
               '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
-                '<label class="label" style="margin:0;">Product Colors &amp; Photos (Upload or Paste URL)</label>' +
+                '<label class="label" style="margin:0;">Product Colors &amp; Photos * (Upload or Paste URL)</label>' +
                 '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
                   '<label class="upload-btn-label">+ Upload Multi Photos<input type="file" accept="image/*" multiple id="adm-prod-bulk-files" style="display:none;"></label>' +
                   '<button type="button" class="btn btn-outline btn-xs" data-action="adm-add-img">+ Add Color Row</button>' +
@@ -3283,13 +3456,16 @@
               '</div>' +
               '<div style="display:grid;gap:8px;">' +
                 (ep.images || []).map(function (im, idx) {
-                  const preview = safeUrl(im && im.url, DEFAULT_IMG);
+                  const hasUrl = Boolean(im && im.url && String(im.url).trim());
+                  const preview = hasUrl ? safeUrl(im.url, '') : '';
                   return (
                     '<div class="img-row-card adm-img-row" data-idx="' + idx + '">' +
-                      '<img class="img-thumb-box" src="' + esc(preview) + '" alt="Preview"' + imgAttrs(DEFAULT_IMG) + '>' +
+                      (preview
+                        ? '<img class="img-thumb-box" src="' + esc(preview) + '" alt="Preview"' + imgAttrs(DEFAULT_IMG) + '>'
+                        : '<div class="img-thumb-box" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:#9CA3AF;background:#F3F4F6;text-align:center;">No photo</div>') +
                       '<label class="upload-btn-label">Upload<input type="file" accept="image/*" class="adm-prod-file" data-idx="' + idx + '" style="display:none;"></label>' +
-                      '<input class="input adm-img-url" data-idx="' + idx + '" style="flex:2;min-width:180px;" placeholder="Image URL or /uploads/..." value="' + esc((im && im.url) || '') + '">' +
-                      '<input class="input adm-img-cname" data-idx="' + idx + '" style="flex:1;min-width:110px;" placeholder="Color Name" value="' + esc((im && im.colorName) || 'Standard') + '">' +
+                      '<input class="input adm-img-url" data-idx="' + idx + '" style="flex:2;min-width:180px;" placeholder="Upload photo or paste Image URL..." value="' + esc((im && im.url) || '') + '">' +
+                      '<input class="input adm-img-cname" data-idx="' + idx + '" style="flex:1;min-width:110px;" placeholder="Color name (e.g. Black)" value="' + esc((im && im.colorName) || '') + '">' +
                       '<input type="color" class="input adm-img-chex" data-idx="' + idx + '" style="width:46px;padding:3px;height:38px;" value="' + esc((im && im.colorHex) || '#111827') + '">' +
                       ((ep.images || []).length > 1 ? '<button type="button" class="btn btn-danger btn-xs" data-action="adm-rem-img" data-idx="' + idx + '">Del</button>' : '') +
                     '</div>'
@@ -3300,7 +3476,7 @@
             '<div><label class="label">Homepage Sections</label><div style="display:flex;flex-wrap:wrap;gap:10px;">' +
               allSecs.map(sec => '<label style="font-size:13px;display:flex;align-items:center;gap:4px;"><input type="checkbox" class="ep-sec-cb" value="' + sec + '"' + ((ep.sections || []).includes(sec) ? ' checked' : '') + '> ' + sec + '</label>').join('') +
             '</div></div>' +
-            '<div><button type="submit" class="btn btn-primary">Save Product</button></div>' +
+            '<div><button type="submit" class="btn btn-primary">' + (l === 'bn' ? 'প্রোডাক্ট পাবলিশ / সেভ করুন' : 'Publish / Save Product') + '</button></div>' +
           '</form>'
         );
       }
@@ -3620,9 +3796,14 @@
               '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong>Cloudflare Worker Script (Steadfast Relay)</strong><button type="button" class="btn btn-outline btn-xs" data-action="copy-worker">Copy Script</button></div>' +
               '<pre class="font-mono" style="background:#111827;color:#E5E7EB;padding:12px;border-radius:8px;overflow:auto;font-size:11.5px;">' + esc(WORKER_SCRIPT) + '</pre>' +
             '</div>' +
+            '<div class="card" style="padding:18px;background:#ECFDF5;border-color:#A7F3D0;">' +
+              '<strong style="display:block;margin-bottom:4px;color:#065F46;">⚡ High-Traffic Ad Mode (0 Firestore Reads / Visitor)</strong>' +
+              '<div style="font-size:12.5px;color:#047857;">Storefront visitors load catalog directly from Express Server RAM, /catalog.json, and SSE without hitting Firestore daily quota.</div>' +
+            '</div>' +
             '<div class="card" style="padding:18px;display:flex;gap:10px;flex-wrap:wrap;">' +
               '<button type="button" class="btn btn-outline btn-sm" data-action="admin-backup-export">Export Backup JSON</button>' +
               '<button type="button" class="btn btn-outline btn-sm" data-action="admin-refresh-cache">Refresh Public Cache</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" data-action="admin-sync-firestore">Sync from Firestore Backup</button>' +
             '</div>' +
           '</div>'
         );
@@ -3639,15 +3820,15 @@
             '<div class="card" style="padding:28px;">' +
               '<div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">' +
                 '<img src="' + esc(safeUrl(s.logoUrl, DEFAULT_LOGO)) + '"' + imgAttrs(DEFAULT_LOGO) + 'style="width:38px;height:38px;object-fit:contain;">' +
-                '<div><h1 class="font-display" style="font-size:20px;font-weight:800;">SJ Sports Admin</h1><div style="font-size:12px;color:var(--muted);">' + (state.admin.requiresSetup ? (l === 'bn' ? 'অ্যাডমিন ইমেইল ও নতুন পাসকোড সেট করুন' : 'Set Initial Admin Passcode') : (l === 'bn' ? 'অ্যাডমিন ইমেইল ও পাসকোড দিয়ে লগইন করুন' : 'Sign in with Admin Email & Passcode')) + '</div></div>' +
+                '<div><h1 class="font-display" style="font-size:20px;font-weight:800;">SJ Sports Admin</h1><div style="font-size:12px;color:var(--muted);">' + (l === 'bn' ? 'অ্যাডমিন ইমেইল ও পাসওয়ার্ড একসাথে দিয়ে লগইন করুন' : 'Sign in with Admin Email & Password together') + '</div></div>' +
               '</div>' +
               (state.admin.loginError ? '<div class="badge badge-red" style="padding:8px 10px;width:100%;margin-bottom:12px;white-space:normal;line-height:1.4;">' + esc(state.admin.loginError) + '</div>' : '') +
               '<form id="admin-login-form" style="display:grid;gap:10px;margin-bottom:14px;">' +
-                '<div><label class="label">' + (l === 'bn' ? 'অ্যাডমিন ইমেইল' : 'Admin Email') + '</label><input id="admin-email-input" type="email" class="input" required placeholder="sohel901180@gmail.com"></div>' +
-                '<div><label class="label">' + (state.admin.requiresSetup ? (l === 'bn' ? 'নতুন পাসকোড তৈরি করুন (৪+ অক্ষর)' : 'Create Admin Passcode (4+ chars)') : (l === 'bn' ? 'অ্যাডমিন পাসকোড' : 'Admin Passcode')) + '</label><input id="admin-pass-input" type="password" class="input" required placeholder="' + (state.admin.requiresSetup ? 'Create admin password...' : 'Admin password...') + '"></div>' +
-                '<button type="submit" class="btn btn-primary">' + (state.admin.requiresSetup ? (l === 'bn' ? 'পাসকোড সেট ও অ্যাডমিন ওপেন' : 'Claim & Open Admin') : (l === 'bn' ? 'ইমেইল ও পাসকোড দিয়ে লগইন' : 'Login with Email & Passcode')) + '</button>' +
+                '<div><label class="label">' + (l === 'bn' ? 'অ্যাডমিন ইমেইল *' : 'Admin Email *') + '</label><input id="admin-email-input" type="email" class="input" required autocomplete="username" placeholder="sohel901190@gmail.com"></div>' +
+                '<div><label class="label">' + (l === 'bn' ? 'অ্যাডমিন পাসওয়ার্ড *' : 'Admin Password *') + '</label><input id="admin-pass-input" type="password" class="input" required autocomplete="current-password" placeholder="••••••"></div>' +
+                '<button type="submit" class="btn btn-primary">' + (l === 'bn' ? 'ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন' : 'Sign In with Email & Password') + '</button>' +
               '</form>' +
-              '<button type="button" class="btn btn-outline" style="width:100%;margin-bottom:10px;" data-action="admin-google-login">Sign in with Admin Google Account</button>' +
+              '<button type="button" class="btn btn-outline" style="width:100%;margin-bottom:10px;" data-action="admin-google-login">' + (l === 'bn' ? 'Google অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন' : 'Sign in with Admin Google Account') + '</button>' +
               renderAuthDomainBanner() +
               '<button type="button" class="btn btn-ghost btn-sm" style="width:100%;margin-top:8px;" data-action="exit-admin">' + (l === 'bn' ? 'স্টোরে ফিরে যান' : 'Back to Storefront') + '</button>' +
             '</div>' +
@@ -3721,7 +3902,7 @@
       else if (state.route === 'track') bodyHtml = renderTrack();
       else if (state.route === 'account') bodyHtml = renderAccount();
 
-      app.innerHTML = renderHeader() + '<main>' + bodyHtml + '</main>' + renderFooter();
+      app.innerHTML = renderHeader() + '<main>' + bodyHtml + '</main>' + renderFooter() + renderFloatingSocial();
       if (modalRoot) modalRoot.innerHTML = renderOverlays();
     }
 
@@ -3774,7 +3955,7 @@
       const footerLogo = e.target.closest && e.target.closest('#secret-footer-logo');
       if (footerLogo) {
         const now = Date.now();
-        if (now - state.secretClicks.last < 1500) state.secretClicks.count += 1;
+        if (now - state.secretClicks.last < 2500) state.secretClicks.count += 1;
         else state.secretClicks.count = 1;
         state.secretClicks.last = now;
         if (state.secretClicks.count >= 3) {
@@ -3914,7 +4095,7 @@
         const p = state.catalog.products.find(x => x.id === state.selectedProductId);
         if (!p) return;
         const unit = p.salePrice > 0 ? p.salePrice : p.regularPrice;
-        const wa = (state.catalog.settings.socialConfig && state.catalog.settings.socialConfig.whatsapp) || '8801700000000';
+        const wa = (state.catalog.settings.socialConfig && state.catalog.settings.socialConfig.whatsapp) || '8801604703820';
         const lines = state.pdpSelections.map(s => '- ' + s.colorName + ' | Size: ' + s.size + ' × ' + s.qty + ' = ' + formatBDT(s.qty * unit));
         const total = state.pdpSelections.reduce((sum, s) => sum + s.qty * unit, 0);
         const text = 'Order from SJ Sports:\n' + p.nameEn + ' (' + p.sku + ')\n' + lines.join('\n') + '\nTotal: ' + formatBDT(total);
@@ -4080,7 +4261,7 @@
       else if (act === 'adm-add-img') {
         captureProductFormDraft();
         const ep = ensureEditingProduct();
-        ep.images.push({ url: DEFAULT_IMG, colorName: 'Color ' + (ep.images.length + 1), colorHex: '#111827' });
+        ep.images.push({ url: '', colorName: '', colorHex: '#111827' });
         render();
       }
       else if (act === 'adm-rem-img') {
@@ -4224,6 +4405,17 @@
       else if (act === 'copy-auth-domain') {
         navigator.clipboard.writeText(state.authDomainError || location.hostname).then(() => toast(state.lang === 'bn' ? 'ডোমেইন কপি হয়েছে!' : 'Domain copied!'));
       }
+      else if (act === 'copy-text') {
+        const txt = btn.getAttribute('data-copy') || '';
+        const lbl = btn.getAttribute('data-label') || 'Number';
+        if (txt) {
+          navigator.clipboard.writeText(txt).then(() => {
+            toast(state.lang === 'bn' ? lbl + ' কপি হয়েছে: ' + txt : lbl + ' copied: ' + txt);
+          }).catch(() => {
+            toast(lbl + ': ' + txt);
+          });
+        }
+      }
       else if (act === 'admin-backup-export') {
         let b;
         if (state.admin.token && !isStaticSubpathHost()) {
@@ -4244,8 +4436,21 @@
           try { await adminApi('/api/admin/refresh-cache', { method: 'POST' }); } catch {}
         }
         writeJson(CACHE_KEY, state.catalog);
-        startRealtimeFirestoreSync();
         await fetchServerCatalog(); toast('Cache refreshed');
+      }
+      else if (act === 'admin-sync-firestore') {
+        if (!state.admin.token) {
+          toast(state.lang === 'bn' ? 'আগে অ্যাডমিন লগইন করুন' : 'Please sign in as admin first');
+          return;
+        }
+        try {
+          const res = await adminApi('/api/admin/sync-firestore', { method: 'POST' });
+          await fetchServerCatalog();
+          await loadAdminDashboard();
+          toast(res && res.synced ? 'Firestore backup synced!' : 'No Firestore changes found');
+        } catch (err) {
+          toast((err && err.message) || 'Firestore sync failed');
+        }
       }
       } catch (err) {
         toast((err && err.message) || 'Action failed');
@@ -4293,7 +4498,7 @@
           const url = await uploadImageFile(file);
           const ep = ensureEditingProduct();
           if (ep.images[idx]) ep.images[idx].url = url;
-          else ep.images.push({ url: url, colorName: 'Standard', colorHex: '#111827' });
+          else ep.images.push({ url: url, colorName: '', colorHex: '#111827' });
           toast(state.lang === 'bn' ? 'ছবি আপলোড সম্পন্ন' : 'Photo uploaded!');
           render();
         } catch (err) { toast(err.message || 'Upload failed'); }
@@ -4307,7 +4512,11 @@
           const ep = ensureEditingProduct();
           for (let fi = 0; fi < files.length; fi++) {
             const url = await uploadImageFile(files[fi]);
-            ep.images.push({ url: url, colorName: 'Color ' + (ep.images.length + 1), colorHex: '#111827' });
+            if (ep.images.length === 1 && !ep.images[0].url) {
+              ep.images[0].url = url;
+            } else {
+              ep.images.push({ url: url, colorName: '', colorHex: '#111827' });
+            }
           }
           toast(state.lang === 'bn' ? 'সব ছবি আপলোড হয়েছে' : 'Photos uploaded!');
           render();
@@ -4565,23 +4774,20 @@
         const emailEl = document.getElementById('admin-email-input');
         const email = emailEl ? emailEl.value.trim() : '';
         const pwd = document.getElementById('admin-pass-input').value;
+        if (!email || !pwd) {
+          state.admin.loginError = state.lang === 'bn' ? 'ইমেইল এবং পাসওয়ার্ড দুটোই একসাথে লিখুন।' : 'Please enter both admin email and password.';
+          render();
+          return;
+        }
         let serverLoginOk = false;
         if (!isStaticSubpathHost()) {
           try {
-            const endpoint = email ? '/api/admin/email-login' : (state.admin.requiresSetup ? '/api/admin/bootstrap' : '/api/admin/login');
-            const payload = email ? { email: email, password: pwd } : { password: pwd };
-            const j = await adminApi(endpoint, { method: 'POST', body: JSON.stringify(payload) });
+            const j = await adminApi('/api/admin/email-login', { method: 'POST', body: JSON.stringify({ email: email, password: pwd }) });
             state.admin.token = j.token;
             state.admin.requiresSetup = false;
             state.admin.loginError = '';
             state.authDomainError = '';
             serverLoginOk = true;
-            if (email && pwd && state.fb.ready && !isFirebaseAdminSession()) {
-              try {
-                await state.fb.authMod.signInWithEmailAndPassword(state.fb.auth, email, pwd);
-              } catch {}
-            }
-            if (isFirebaseAdminSession()) await seedFirestoreDefaultsIfEmpty();
             await loadAdminDashboard();
             return;
           } catch (err) {
@@ -4595,11 +4801,6 @@
         if (!serverLoginOk) {
           if (!state.fb.ready) {
             state.admin.loginError = state.lang === 'bn' ? 'Firebase লোড হচ্ছে, একটু পর চেষ্টা করুন।' : 'Firebase loading, please retry.';
-            render();
-            return;
-          }
-          if (!email) {
-            state.admin.loginError = state.lang === 'bn' ? 'অ্যাডমিন ইমেইল লিখুন।' : 'Please enter admin email.';
             render();
             return;
           }
@@ -4637,24 +4838,37 @@
       else if (fid === 'adm-product-form') {
         captureProductFormDraft();
         const ep = ensureEditingProduct();
-        const imgsRaw = (ep.images || []).filter(i => i && i.url).map(i => ({
-          url: canonicalAssetForStorage(i.url, DEFAULT_IMG),
-          colorName: i.colorName || 'Standard',
+        const nameBn = document.getElementById('ep-nameBn').value.trim();
+        const nameEn = document.getElementById('ep-nameEn').value.trim();
+        const catSlug = document.getElementById('ep-cat').value.trim();
+        const regPrice = Number(document.getElementById('ep-reg').value || 0);
+        const salePrice = Number(document.getElementById('ep-sale').value || 0);
+        const costPrice = Number(document.getElementById('ep-cost').value || 0);
+        const stockRaw = document.getElementById('ep-stock').value;
+        const stockVal = stockRaw === '' ? -1 : Number(stockRaw);
+        const imgsRaw = (ep.images || []).filter(i => i && String(i.url || '').trim()).map((i, idx) => ({
+          url: canonicalAssetForStorage(i.url, ''),
+          colorName: (i.colorName && String(i.colorName).trim()) || ('Color ' + (idx + 1)),
           colorHex: i.colorHex || '#111827'
-        }));
+        })).filter(i => Boolean(i.url));
+        if (!nameBn && !nameEn) { toast(state.lang === 'bn' ? 'পণ্যের নাম লিখুন' : 'Please enter product name'); return; }
+        if (!catSlug) { toast(state.lang === 'bn' ? 'ক্যাটাগরি নির্বাচন করুন' : 'Please select a category'); return; }
+        if (regPrice <= 0) { toast(state.lang === 'bn' ? 'সঠিক রেগুলার প্রাইস দিন' : 'Please enter regular price'); return; }
+        if (stockVal < 0) { toast(state.lang === 'bn' ? 'স্টক সংখ্যা লিখুন' : 'Please enter stock quantity'); return; }
+        if (!imgsRaw.length) { toast(state.lang === 'bn' ? 'কমপক্ষে ১টি পণ্যের ছবি আপলোড বা লিংক দিন' : 'Please add at least 1 product image'); return; }
         const secs = Array.from(document.querySelectorAll('.ep-sec-cb:checked')).map(cb => cb.value);
         const body = {
           id: ep.id || undefined,
-          nameBn: document.getElementById('ep-nameBn').value.trim(),
-          nameEn: document.getElementById('ep-nameEn').value.trim(),
+          nameBn: nameBn,
+          nameEn: nameEn,
           descriptionBn: document.getElementById('ep-descBn').value.trim(),
           descriptionEn: document.getElementById('ep-descEn').value.trim(),
-          categorySlug: document.getElementById('ep-cat').value,
-          regularPrice: Number(document.getElementById('ep-reg').value || 0),
-          salePrice: Number(document.getElementById('ep-sale').value || 0),
+          categorySlug: catSlug,
+          regularPrice: regPrice,
+          salePrice: salePrice,
           wholesalePrice: 0,
-          costPrice: Number(document.getElementById('ep-cost').value || 0),
-          stock: Number(document.getElementById('ep-stock').value || 0),
+          costPrice: costPrice,
+          stock: stockVal,
           sizes: document.getElementById('ep-sizes').value.split(',').map(s => s.trim()).filter(Boolean),
           colors: imgsRaw.map(i => i.colorName),
           images: imgsRaw,
@@ -4673,7 +4887,7 @@
         if (!savedProd) await fsAdminWriteProduct(body);
         state.admin.editingProduct = null;
         state.admin.tab = 'products';
-        await loadAdminDashboard(); await fetchServerCatalog(); toast('Product saved');
+        await loadAdminDashboard(); await fetchServerCatalog(); toast(state.lang === 'bn' ? 'প্রোডাক্ট পাবলিশ হয়েছে!' : 'Product published!');
       }
       else if (fid === 'adm-cat-form') {
         const body = {

@@ -75,21 +75,29 @@ interface StoreState {
 interface FirebaseConfigFile {
   apiKey?: string;
   projectId?: string;
+  firestoreDatabaseId?: string;
 }
 
-function loadFirebaseApiKey(): string {
+function loadFirebaseConfigFile(): FirebaseConfigFile {
   try {
     if (fs.existsSync(FIREBASE_CONFIG_PATH)) {
-      const parsed = JSON.parse(fs.readFileSync(FIREBASE_CONFIG_PATH, 'utf8')) as FirebaseConfigFile;
-      return parsed.apiKey || '';
+      return JSON.parse(fs.readFileSync(FIREBASE_CONFIG_PATH, 'utf8')) as FirebaseConfigFile;
     }
   } catch {
     // ignore
   }
-  return '';
+  return {};
 }
 
-const FIREBASE_API_KEY = loadFirebaseApiKey();
+const FIREBASE_CONFIG = loadFirebaseConfigFile();
+const FIREBASE_API_KEY = FIREBASE_CONFIG.apiKey || '';
+
+const DEFAULT_ADMIN_EMAIL = 'sohel901190@gmail.com';
+const DEFAULT_ADMIN_AUTH: AdminAuthRecord = {
+  salt: 'c31b42b6efd6c22f14d468593aaf86ff',
+  hash: '2c3d760371075df8da371c70705b5afab4b0271d40b492d0c213ba553cc7c45af727d8bb021a1654fe1c13e72bf14eb80b68a7d25da8fcf46955ab23aace5b1c',
+  updatedAt: '2026-12-08T00:00:00.000Z',
+};
 
 function getSessionSecret(): Buffer {
   const envSecret = process.env.SESSION_SECRET;
@@ -112,8 +120,8 @@ function createInitialStore(): StoreState {
     newsletter: [],
     broadcasts: [],
     inventoryLogs: [],
-    adminEmails: ['sohel901180@gmail.com'],
-    adminAuth: null,
+    adminEmails: [DEFAULT_ADMIN_EMAIL],
+    adminAuth: { ...DEFAULT_ADMIN_AUTH },
   };
 }
 
@@ -129,14 +137,83 @@ function ensureDirs(): void {
   }
 }
 
+let storeHadExistingFile = false;
+
 function loadStore(): StoreState {
   ensureDirs();
   try {
     if (fs.existsSync(STORE_PATH)) {
+      storeHadExistingFile = true;
       const raw = fs.readFileSync(STORE_PATH, 'utf8');
       const parsed = JSON.parse(raw) as Partial<StoreState>;
       const base = createInitialStore();
-      return {
+      const mergedPayment = {
+        cod: { ...base.settings.paymentConfig.cod, ...(parsed.settings?.paymentConfig?.cod || {}) },
+        bkash: { ...base.settings.paymentConfig.bkash, ...(parsed.settings?.paymentConfig?.bkash || {}) },
+        nagad: { ...base.settings.paymentConfig.nagad, ...(parsed.settings?.paymentConfig?.nagad || {}) },
+        rocket: { ...base.settings.paymentConfig.rocket, ...(parsed.settings?.paymentConfig?.rocket || {}) },
+        bank: { ...base.settings.paymentConfig.bank, ...(parsed.settings?.paymentConfig?.bank || {}) },
+      };
+      const mergedSocial = {
+        ...base.settings.socialConfig,
+        ...(parsed.settings?.socialConfig || {}),
+      };
+
+      let migrated = false;
+      // Fix legacy admin email typo sohel901180 -> sohel901190
+      const rawEmails = Array.isArray(parsed.adminEmails) && parsed.adminEmails.length > 0
+        ? parsed.adminEmails
+        : base.adminEmails;
+      const normalizedEmails: string[] = [];
+      for (const em of rawEmails) {
+        const lower = String(em || '').trim().toLowerCase();
+        if (!lower) continue;
+        const fixed = lower === 'sohel901180@gmail.com' ? DEFAULT_ADMIN_EMAIL : lower;
+        if (fixed !== lower) migrated = true;
+        if (!normalizedEmails.includes(fixed)) normalizedEmails.push(fixed);
+      }
+      if (!normalizedEmails.includes(DEFAULT_ADMIN_EMAIL)) {
+        normalizedEmails.unshift(DEFAULT_ADMIN_EMAIL);
+        migrated = true;
+      }
+
+      // Ensure default admin credentials are active if unset
+      let adminAuth = parsed.adminAuth || null;
+      if (!adminAuth?.hash || !adminAuth?.salt) {
+        adminAuth = { ...DEFAULT_ADMIN_AUTH };
+        migrated = true;
+      }
+
+      // Upgrade untouched placeholder payment/social contacts to live store defaults
+      if (mergedPayment.bkash.accountNumber === '01700-000000') {
+        mergedPayment.bkash.accountNumber = base.settings.paymentConfig.bkash.accountNumber;
+        if (mergedPayment.bkash.accountName === 'SJ Sports Merchant') {
+          mergedPayment.bkash.accountName = base.settings.paymentConfig.bkash.accountName;
+        }
+        migrated = true;
+      }
+      if (mergedPayment.nagad.accountNumber === '01800-000000') {
+        mergedPayment.nagad.accountNumber = base.settings.paymentConfig.nagad.accountNumber;
+        migrated = true;
+      }
+      if (mergedSocial.whatsapp === '8801700000000') {
+        mergedSocial.whatsapp = base.settings.socialConfig.whatsapp;
+        migrated = true;
+      }
+      if (mergedSocial.facebook === 'https://facebook.com') {
+        mergedSocial.facebook = base.settings.socialConfig.facebook;
+        migrated = true;
+      }
+      if (mergedSocial.tiktok === 'https://tiktok.com') {
+        mergedSocial.tiktok = base.settings.socialConfig.tiktok;
+        migrated = true;
+      }
+      if (mergedSocial.youtube === 'https://youtube.com') {
+        mergedSocial.youtube = base.settings.socialConfig.youtube;
+        migrated = true;
+      }
+
+      const loaded: StoreState = {
         ...base,
         ...parsed,
         settings: {
@@ -146,20 +223,16 @@ function loadStore(): StoreState {
             ...base.settings.sections,
             ...(parsed.settings?.sections || {}),
           },
-          paymentConfig: {
-            ...base.settings.paymentConfig,
-            ...(parsed.settings?.paymentConfig || {}),
-          },
-          socialConfig: {
-            ...base.settings.socialConfig,
-            ...(parsed.settings?.socialConfig || {}),
-          },
+          paymentConfig: mergedPayment,
+          socialConfig: mergedSocial,
         },
-        adminEmails:
-          Array.isArray(parsed.adminEmails) && parsed.adminEmails.length > 0
-            ? parsed.adminEmails
-            : base.adminEmails,
+        adminEmails: normalizedEmails,
+        adminAuth,
       };
+      if (migrated) {
+        persistStore(loaded);
+      }
+      return loaded;
     }
   } catch (err) {
     console.error('Failed to read store.json, initializing fresh catalog:', err);
@@ -207,6 +280,107 @@ function persistStore(state: StoreState): void {
 }
 
 let store: StoreState = loadStore();
+
+// Decode Firestore REST Value into JS value
+function decodeFsValue(val: unknown): unknown {
+  if (!val || typeof val !== 'object') return undefined;
+  const v = val as Record<string, unknown>;
+  if ('stringValue' in v) return String(v.stringValue ?? '');
+  if ('booleanValue' in v) return Boolean(v.booleanValue);
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('doubleValue' in v) return Number(v.doubleValue);
+  if ('timestampValue' in v) return String(v.timestampValue ?? '');
+  if ('nullValue' in v) return null;
+  if ('arrayValue' in v) {
+    const arr = (v.arrayValue as { values?: unknown[] })?.values;
+    return Array.isArray(arr) ? arr.map(decodeFsValue) : [];
+  }
+  if ('mapValue' in v) {
+    const fields = (v.mapValue as { fields?: Record<string, unknown> })?.fields || {};
+    const out: Record<string, unknown> = {};
+    for (const [k, fv] of Object.entries(fields)) {
+      out[k] = decodeFsValue(fv);
+    }
+    return out;
+  }
+  return undefined;
+}
+
+function decodeFsDocument(doc: { fields?: Record<string, unknown> }): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  if (!doc?.fields) return out;
+  for (const [k, fv] of Object.entries(doc.fields)) {
+    out[k] = decodeFsValue(fv);
+  }
+  return out;
+}
+
+// Single startup hydration from Firestore REST API (0 reads per visitor!)
+async function hydrateStoreFromFirestoreOnce(force = false): Promise<boolean> {
+  if (!force && storeHadExistingFile) return false;
+  const projectId = FIREBASE_CONFIG.projectId;
+  const databaseId = FIREBASE_CONFIG.firestoreDatabaseId || '(default)';
+  if (!projectId) return false;
+
+  const baseUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/${encodeURIComponent(databaseId)}/documents`;
+  const fetchCollection = async (name: string): Promise<Array<Record<string, unknown>>> => {
+    const resp = await fetch(`${baseUrl}/${encodeURIComponent(name)}?pageSize=100`, {
+      signal: AbortSignal.timeout(4500),
+    });
+    if (!resp.ok) return [];
+    const json = (await resp.json()) as { documents?: Array<{ fields?: Record<string, unknown> }> };
+    return Array.isArray(json.documents) ? json.documents.map(decodeFsDocument) : [];
+  };
+
+  try {
+    const [fsProducts, fsCategories, fsBanners, settingsResp] = await Promise.all([
+      fetchCollection('products'),
+      fetchCollection('categories'),
+      fetchCollection('banners'),
+      fetch(`${baseUrl}/site_settings/main`, { signal: AbortSignal.timeout(4500) }).catch(() => null),
+    ]);
+
+    let changed = false;
+    if (fsProducts.length > 0) {
+      store.products = fsProducts as unknown as Product[];
+      changed = true;
+    }
+    if (fsCategories.length > 0) {
+      store.categories = fsCategories as unknown as Category[];
+      changed = true;
+    }
+    if (fsBanners.length > 0) {
+      store.banners = fsBanners as unknown as Banner[];
+      changed = true;
+    }
+    if (settingsResp && settingsResp.ok) {
+      const sDoc = (await settingsResp.json()) as { fields?: Record<string, unknown> };
+      const decoded = decodeFsDocument(sDoc);
+      if (decoded && decoded.brandName) {
+        store.settings = {
+          ...store.settings,
+          ...decoded,
+          sections: { ...store.settings.sections, ...((decoded.sections as Record<string, boolean>) || {}) },
+          paymentConfig: {
+            ...store.settings.paymentConfig,
+            ...((decoded.paymentConfig as SiteSettings['paymentConfig']) || {}),
+          },
+          socialConfig: {
+            ...store.settings.socialConfig,
+            ...((decoded.socialConfig as SiteSettings['socialConfig']) || {}),
+          },
+        };
+        changed = true;
+      }
+    }
+    if (changed) {
+      commitCatalogChange('firestore_startup_hydration');
+    }
+    return changed;
+  } catch {
+    return false;
+  }
+}
 
 // SSE Clients for instant cross-device real-time updates
 const sseClients = new Set<Response>();
@@ -881,63 +1055,19 @@ async function startServer(): Promise<void> {
       envConfigured,
       hasClaimedPassword,
       requiresSetup: !envConfigured && !hasClaimedPassword,
+      emailRequired: true,
     });
   });
 
-  app.post('/api/admin/bootstrap', (req: Request, res: Response) => {
-    if (process.env.ADMIN_PASSCODE && process.env.ADMIN_PASSCODE.length > 0) {
-      res.status(403).json({ error: 'Admin passcode is managed via environment secrets.' });
-      return;
-    }
-    if (store.adminAuth?.hash) {
-      res.status(403).json({ error: 'Admin password has already been claimed.' });
-      return;
-    }
-    const password = typeof req.body?.password === 'string' ? req.body.password : '';
-    if (password.length < 4 || password.length > 128) {
-      res.status(400).json({ error: 'Password must be between 4 and 128 characters.' });
-      return;
-    }
-    const hashed = hashPassword(password);
-    store.adminAuth = {
-      salt: hashed.salt,
-      hash: hashed.hash,
-      updatedAt: new Date().toISOString(),
-    };
-    persistStore(store);
-    const token = signAdminToken({
-      sub: 'admin-password',
-      role: 'admin',
-      method: 'password',
-      exp: Date.now() + 24 * 60 * 60 * 1000,
-    });
-    res.json({ token, method: 'password' });
+  app.post('/api/admin/bootstrap', (_req: Request, res: Response) => {
+    res.status(403).json({ error: 'Default admin credentials are already configured. Sign in with your admin email and password.' });
   });
 
   app.post('/api/admin/login', (req: Request, res: Response) => {
-    const password = typeof req.body?.password === 'string' ? req.body.password : '';
-    if (!password) {
-      res.status(400).json({ error: 'Password is required.' });
-      return;
-    }
-    if (!verifyPasswordAgainstEnvOrHash(password)) {
-      res.status(401).json({ error: 'Invalid admin password.' });
-      return;
-    }
-    const token = signAdminToken({
-      sub: 'admin-password',
-      role: 'admin',
-      method: 'password',
-      exp: Date.now() + 24 * 60 * 60 * 1000,
-    });
-    res.json({ token, method: 'password' });
-  });
-
-  app.post('/api/admin/email-login', (req: Request, res: Response) => {
     const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
     if (!email || !password) {
-      res.status(400).json({ error: 'Admin email and password are required.' });
+      res.status(400).json({ error: 'Both admin email and password are required.' });
       return;
     }
     const allowed = store.adminEmails.some((e) => e.trim().toLowerCase() === email);
@@ -945,21 +1075,33 @@ async function startServer(): Promise<void> {
       res.status(403).json({ error: 'This email is not authorized as an admin.' });
       return;
     }
-    const envConfigured = Boolean(process.env.ADMIN_PASSCODE && process.env.ADMIN_PASSCODE.length > 0);
-    if (!envConfigured && !store.adminAuth?.hash) {
-      if (password.length < 4 || password.length > 128) {
-        res.status(400).json({ error: 'Password must be between 4 and 128 characters.' });
-        return;
-      }
-      const hashed = hashPassword(password);
-      store.adminAuth = {
-        salt: hashed.salt,
-        hash: hashed.hash,
-        updatedAt: new Date().toISOString(),
-      };
-      persistStore(store);
-    } else if (!verifyPasswordAgainstEnvOrHash(password)) {
+    if (!verifyPasswordAgainstEnvOrHash(password)) {
       res.status(401).json({ error: 'Invalid admin password.' });
+      return;
+    }
+    const token = signAdminToken({
+      sub: email,
+      role: 'admin',
+      method: 'password',
+      exp: Date.now() + 24 * 60 * 60 * 1000,
+    });
+    res.json({ token, email, method: 'password' });
+  });
+
+  app.post('/api/admin/email-login', (req: Request, res: Response) => {
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    if (!email || !password) {
+      res.status(400).json({ error: 'Both admin email and password are required.' });
+      return;
+    }
+    const allowed = store.adminEmails.some((e) => e.trim().toLowerCase() === email);
+    if (!allowed) {
+      res.status(403).json({ error: 'This email is not authorized as an admin.' });
+      return;
+    }
+    if (!verifyPasswordAgainstEnvOrHash(password)) {
+      res.status(401).json({ error: 'Invalid admin email or password.' });
       return;
     }
     const token = signAdminToken({
@@ -1066,43 +1208,70 @@ async function startServer(): Promise<void> {
   // Admin Products CRUD
   app.post('/api/admin/products', requireAdmin, (req: AdminRequest, res: Response) => {
     const body = req.body as Partial<Product>;
-    const now = new Date().toISOString();
-    const id = body.id ? sanitizeId(body.id, 'prod') : sanitizeId(body.nameEn || `sj-${Date.now()}`, 'prod');
+    const nameBn = String(body.nameBn || '').trim().slice(0, 200);
+    const nameEn = String(body.nameEn || '').trim().slice(0, 200);
+    const categorySlug = String(body.categorySlug || '').trim().slice(0, 100);
     const regularPrice = Math.max(0, Number(body.regularPrice || 0));
-    const salePrice = Math.max(0, Number(body.salePrice ?? regularPrice));
+    const salePrice = Math.max(0, Number(body.salePrice ?? 0));
+    const rawImages = Array.isArray(body.images) ? body.images : [];
+    const cleanImages = rawImages
+      .slice(0, 15)
+      .map((im) => ({
+        url: sanitizeImageUrl(im?.url, ''),
+        colorName: String(im?.colorName || '').trim().slice(0, 60) || 'Standard',
+        colorHex: String(im?.colorHex || '#111827').slice(0, 20),
+      }))
+      .filter((im) => Boolean(im.url));
+
+    if (!nameBn && !nameEn) {
+      res.status(400).json({ error: 'Product name (Bangla or English) is required.' });
+      return;
+    }
+    if (!categorySlug) {
+      res.status(400).json({ error: 'Please select a product category.' });
+      return;
+    }
+    if (regularPrice <= 0) {
+      res.status(400).json({ error: 'Regular price must be greater than 0.' });
+      return;
+    }
+    if (cleanImages.length === 0) {
+      res.status(400).json({ error: 'Please upload or provide at least one product image.' });
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const id = body.id ? sanitizeId(body.id, 'prod') : sanitizeId(nameEn || nameBn || `sj-${Date.now()}`, 'prod');
+    const effectiveSale = salePrice > 0 ? salePrice : regularPrice;
     const discountPercent =
       body.discountPercent !== undefined
         ? Math.max(0, Number(body.discountPercent))
-        : regularPrice > 0 && salePrice < regularPrice
-          ? Math.round(((regularPrice - salePrice) / regularPrice) * 100)
+        : regularPrice > 0 && effectiveSale < regularPrice
+          ? Math.round(((regularPrice - effectiveSale) / regularPrice) * 100)
           : 0;
 
     const existingIdx = store.products.findIndex((p) => p.id === id);
     const product: Product = {
       id,
-      nameBn: String(body.nameBn || body.nameEn || 'নতুন পণ্য').slice(0, 200),
-      nameEn: String(body.nameEn || body.nameBn || 'New Product').slice(0, 200),
+      nameBn: nameBn || nameEn,
+      nameEn: nameEn || nameBn,
       descriptionBn: String(body.descriptionBn || '').slice(0, 4000),
       descriptionEn: String(body.descriptionEn || '').slice(0, 4000),
-      categorySlug: String(body.categorySlug || store.categories[0]?.slug || 'mens-athletic').slice(0, 100),
+      categorySlug,
       regularPrice,
       salePrice,
       wholesalePrice: Math.max(0, Number(body.wholesalePrice || 0)),
       costPrice: Math.max(0, Number(body.costPrice || 0)),
       discountPercent,
       stock: Math.max(0, Math.floor(Number(body.stock ?? 0))),
-      sizes: Array.isArray(body.sizes) ? body.sizes.slice(0, 20).map(String) : ['M', 'L', 'XL'],
-      colors: Array.isArray(body.colors) ? body.colors.slice(0, 20).map(String) : [],
-      images: Array.isArray(body.images)
-        ? body.images.slice(0, 15).map((im) => ({
-            url: sanitizeImageUrl(im?.url, '/images/product_tech_jersey_1796726595985.jpg'),
-            colorName: String(im?.colorName || 'Standard').slice(0, 60),
-            colorHex: String(im?.colorHex || '#111827').slice(0, 20),
-          }))
-        : [],
+      sizes: Array.isArray(body.sizes) ? body.sizes.slice(0, 20).map((s) => String(s).trim()).filter(Boolean) : [],
+      colors: Array.isArray(body.colors) && body.colors.length > 0
+        ? body.colors.slice(0, 20).map((c) => String(c).trim()).filter(Boolean)
+        : cleanImages.map((im) => im.colorName),
+      images: cleanImages,
       youtubeUrl: String(body.youtubeUrl || '').slice(0, 500),
-      sections: Array.isArray(body.sections) ? body.sections.slice(0, 15) : ['new_arrivals'],
-      sku: String(body.sku || `SJ-${Date.now().toString().slice(-4)}`).slice(0, 64),
+      sections: Array.isArray(body.sections) ? body.sections.slice(0, 15) : [],
+      sku: String(body.sku || '').trim().slice(0, 64),
       active: body.active !== undefined ? Boolean(body.active) : true,
       createdAt: existingIdx >= 0 ? store.products[existingIdx].createdAt : now,
       updatedAt: now,
@@ -1477,6 +1646,11 @@ async function startServer(): Promise<void> {
     res.json({ version: store.version, refreshedAt: new Date().toISOString() });
   });
 
+  app.post('/api/admin/sync-firestore', requireAdmin, async (_req: AdminRequest, res: Response) => {
+    const synced = await hydrateStoreFromFirestoreOnce(true);
+    res.json({ synced, version: store.version });
+  });
+
   app.use('/uploads', express.static(UPLOADS_DIR, { maxAge: '30d' }));
   app.use('/images', express.static(path.resolve(PUBLIC_DIR, 'images'), { maxAge: '7d' }));
   app.use(express.static(PUBLIC_DIR));
@@ -1500,6 +1674,8 @@ async function startServer(): Promise<void> {
       res.sendFile(path.resolve(__dirname, 'index.html'));
     });
   }
+
+  await hydrateStoreFromFirestoreOnce(false);
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`SJ Sports server running on http://0.0.0.0:${PORT}`);

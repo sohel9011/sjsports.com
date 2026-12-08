@@ -54,7 +54,12 @@ import type {
 } from '../../types/store';
 import { BD_DISTRICTS } from '../../data/bdDistricts';
 import { formatBDT } from '../../lib/i18n';
-import { signInWithGoogle, syncProductToFirestore, syncSettingsToFirestore } from '../../lib/firebase';
+import {
+  checkGoogleRedirectResult,
+  signInWithGoogle,
+  syncProductToFirestore,
+  syncSettingsToFirestore,
+} from '../../lib/firebase';
 import { SafeImage } from '../SafeImage';
 import { AdminOrderFullPage } from './AdminOrderFullPage';
 
@@ -184,9 +189,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     envConfigured: boolean;
     hasClaimedPassword: boolean;
     requiresSetup: boolean;
+    emailRequired?: boolean;
   } | null>(null);
+  const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
-  const [setupPassword, setSetupPassword] = useState('');
   const [authError, setAuthError] = useState('');
   const [authBusy, setAuthBusy] = useState(false);
 
@@ -202,30 +208,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [orderSearch, setOrderSearch] = useState('');
   const [orderStatusFilter, setOrderStatusFilter] = useState<string>('all');
 
-  // Product Form State
+  // Product Form State (strictly empty defaults — no auto-filled prices, stock, sizes, or sections)
   const emptyProductForm = (): Partial<Product> => ({
     id: '',
     nameBn: '',
     nameEn: '',
     descriptionBn: '',
     descriptionEn: '',
-    categorySlug: data?.categories[0]?.slug || 'mens-athletic',
-    regularPrice: 0,
-    salePrice: 0,
-    wholesalePrice: 0,
-    costPrice: 0,
-    discountPercent: 0,
-    stock: 20,
-    sizes: ['M', 'L', 'XL'],
+    categorySlug: '',
+    regularPrice: undefined,
+    salePrice: undefined,
+    wholesalePrice: undefined,
+    costPrice: undefined,
+    discountPercent: undefined,
+    stock: undefined,
+    sizes: [],
     colors: [],
-    images: [{ url: '', colorName: 'Default' }],
+    images: [{ url: '', colorName: '' }],
     youtubeUrl: '',
-    sections: ['new_arrivals'],
+    sections: [],
     sku: '',
     active: true,
   });
   const [prodForm, setProdForm] = useState<Partial<Product>>(emptyProductForm);
-  const [sizesText, setSizesText] = useState('M, L, XL');
+  const [sizesText, setSizesText] = useState('');
 
   // Category Form State
   const [catForm, setCatForm] = useState<Partial<Category>>({
@@ -285,6 +291,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       .then((r) => r.json())
       .then((s) => setAuthStatus(s))
       .catch(() => {});
+
+    void checkGoogleRedirectResult().then(async (redirectUser) => {
+      if (!redirectUser) return;
+      setAuthBusy(true);
+      try {
+        const idToken = await redirectUser.getIdToken();
+        const resp = await fetch('/api/admin/google-session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken }),
+        });
+        const json = (await resp.json()) as { token?: string; error?: string };
+        if (resp.ok && json.token) {
+          setAdminToken(json.token);
+          setAuthMethod('google');
+          await loadDashboard(json.token);
+        } else {
+          setAuthError(json.error || 'Unauthorized Google account');
+        }
+      } catch (err) {
+        setAuthError(err instanceof Error ? err.message : 'Google Sign-In failed');
+      } finally {
+        setAuthBusy(false);
+      }
+    });
   }, []);
 
   const loadDashboard = async (tokenOverride?: string) => {
@@ -320,42 +351,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     return () => es.close();
   }, [adminToken]);
 
-  const handleBootstrap = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthError('');
-    setAuthBusy(true);
-    try {
-      const resp = await fetch('/api/admin/bootstrap', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: setupPassword }),
-      });
-      const json = (await resp.json()) as { token?: string; error?: string };
-      if (!resp.ok || !json.token) {
-        setAuthError(json.error || 'Setup failed');
-        return;
-      }
-      setAdminToken(json.token);
-      setAuthMethod('password');
-      await loadDashboard(json.token);
-    } finally {
-      setAuthBusy(false);
-    }
-  };
-
   const handlePasswordLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError('');
+    const email = loginEmail.trim().toLowerCase();
+    if (!email || !loginPassword) {
+      setAuthError(
+        lang === 'bn'
+          ? 'অ্যাডমিন ইমেইল এবং পাসওয়ার্ড দুটিই লিখুন।'
+          : 'Please enter both admin email and password.'
+      );
+      return;
+    }
     setAuthBusy(true);
     try {
       const resp = await fetch('/api/admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: loginPassword }),
+        body: JSON.stringify({ email, password: loginPassword }),
       });
       const json = (await resp.json()) as { token?: string; error?: string };
       if (!resp.ok || !json.token) {
-        setAuthError(json.error || 'Invalid password');
+        setAuthError(json.error || 'Invalid admin email or password');
         return;
       }
       setAdminToken(json.token);
@@ -371,6 +388,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setAuthBusy(true);
     try {
       const user = await signInWithGoogle();
+      if (!user) return; // Mobile redirect flow in progress
       const idToken = await user.getIdToken();
       const resp = await fetch('/api/admin/google-session', {
         method: 'POST',
@@ -531,59 +549,48 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </button>
           </div>
 
-          {authStatus?.requiresSetup ? (
-            <form onSubmit={handleBootstrap} className="space-y-4">
-              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-                {lang === 'bn'
-                  ? 'প্রথমবার অ্যাডমিন পাসওয়ার্ড সেট করুন (যেমন: js-0011)। এটি সার্ভারে এনক্রিপ্টেড অবস্থায় সংরক্ষিত থাকবে।'
-                  : 'First-run setup: Claim your admin password (e.g. js-0011). It is hashed securely on the server.'}
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-neutral-700 mb-1">
-                  Set Admin Password
-                </label>
-                <input
-                  type="password"
-                  required
-                  minLength={4}
-                  value={setupPassword}
-                  onChange={(e) => setSetupPassword(e.target.value)}
-                  placeholder="Enter admin password"
-                  className="w-full px-3.5 py-2.5 text-sm border border-neutral-300 rounded-xl focus:outline-none focus:border-neutral-900"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={authBusy}
-                className="w-full py-2.5 bg-neutral-900 text-white text-sm font-semibold rounded-xl hover:bg-neutral-800"
-              >
-                {authBusy ? '...' : 'Claim & Enter Admin Panel'}
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={handlePasswordLogin} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-neutral-700 mb-1">
-                  Admin Password
-                </label>
-                <input
-                  type="password"
-                  required
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  placeholder="Enter admin password"
-                  className="w-full px-3.5 py-2.5 text-sm border border-neutral-300 rounded-xl focus:outline-none focus:border-neutral-900"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={authBusy}
-                className="w-full py-2.5 bg-neutral-900 text-white text-sm font-semibold rounded-xl hover:bg-neutral-800"
-              >
-                {authBusy ? '...' : 'Sign In with Password'}
-              </button>
-            </form>
-          )}
+          <form onSubmit={handlePasswordLogin} className="space-y-4">
+            <p className="text-xs text-neutral-600 bg-neutral-50 border border-neutral-200 rounded-xl p-3">
+              {lang === 'bn'
+                ? 'অ্যাডমিন প্যানেলে প্রবেশ করতে অনুমোদিত ইমেইল এবং পাসওয়ার্ড একসাথে দিন।'
+                : 'Enter both your authorized admin email and password together to unlock.'}
+            </p>
+            <div>
+              <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                Admin Email *
+              </label>
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                placeholder="admin@example.com"
+                className="w-full px-3.5 py-2.5 text-sm border border-neutral-300 rounded-xl focus:outline-none focus:border-neutral-900"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                Admin Password *
+              </label>
+              <input
+                type="password"
+                required
+                autoComplete="current-password"
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                placeholder="Enter admin password"
+                className="w-full px-3.5 py-2.5 text-sm border border-neutral-300 rounded-xl focus:outline-none focus:border-neutral-900"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={authBusy}
+              className="w-full py-2.5 bg-neutral-900 text-white text-sm font-semibold rounded-xl hover:bg-neutral-800"
+            >
+              {authBusy ? '...' : 'Sign In with Email & Password'}
+            </button>
+          </form>
 
           <div className="relative flex items-center py-1">
             <div className="flex-grow border-t border-neutral-200" />
@@ -597,8 +604,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             onClick={() => void handleGoogleAdminLogin()}
             className="w-full py-2.5 px-4 border border-neutral-300 bg-white text-neutral-900 text-sm font-semibold rounded-xl hover:bg-neutral-50 transition-colors"
           >
-            Sign in with Google Admin
+            Sign in with Google Admin (Desktop & Mobile)
           </button>
+          {authStatus?.emailRequired && (
+            <p className="text-[11px] text-neutral-500 text-center">
+              {lang === 'bn'
+                ? 'মোবাইল ও ডেস্কটপ দুই জায়গাতেই Google Sign-In সাপোর্ট করে।'
+                : 'Google Sign-In works on both mobile redirect and desktop popup.'}
+            </p>
+          )}
 
           {authError && (
             <p className="text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg p-2.5 text-center">
@@ -680,15 +694,41 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      if (!String(prodForm.nameBn || '').trim() && !String(prodForm.nameEn || '').trim()) {
+        showToast('Please enter a product name');
+        return;
+      }
+      if (!String(prodForm.categorySlug || '').trim()) {
+        showToast('Please select a category');
+        return;
+      }
+      if (!prodForm.regularPrice || prodForm.regularPrice <= 0) {
+        showToast('Regular price must be greater than 0');
+        return;
+      }
+      const images = (prodForm.images || []).filter((i) => i.url.trim());
+      if (images.length === 0) {
+        showToast('Please upload or add at least one product image');
+        return;
+      }
       const sizes = sizesText
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean);
-      const images = (prodForm.images || []).filter((i) => i.url.trim() || i.colorName.trim());
-      const colors = images.map((i) => i.colorName).filter(Boolean);
+      const colors = images.map((i) => i.colorName.trim()).filter(Boolean);
       const saved = (await adminFetch('/api/admin/products', {
         method: 'POST',
-        body: JSON.stringify({ ...prodForm, sizes, colors, images }),
+        body: JSON.stringify({
+          ...prodForm,
+          regularPrice: Number(prodForm.regularPrice),
+          salePrice: prodForm.salePrice !== undefined ? Number(prodForm.salePrice) : 0,
+          wholesalePrice: prodForm.wholesalePrice !== undefined ? Number(prodForm.wholesalePrice) : 0,
+          costPrice: prodForm.costPrice !== undefined ? Number(prodForm.costPrice) : 0,
+          stock: prodForm.stock !== undefined ? Number(prodForm.stock) : 0,
+          sizes,
+          colors,
+          images,
+        }),
       })) as { product: Product };
       if (authMethod === 'google') {
         await syncProductToFirestore(saved.product).catch(() => {});
@@ -696,6 +736,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       await loadDashboard();
       onCatalogMutated();
       setProdForm(emptyProductForm());
+      setSizesText('');
       setTab('products');
       showToast('Product saved & synced to all devices!');
     } catch (err) {
@@ -922,6 +963,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
             </div>
 
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="text-xs text-emerald-900">
+                <p className="font-bold">High-Traffic Ad Mode Active (0 Firestore Reads / Visitor)</p>
+                <p className="text-emerald-800 mt-0.5">
+                  Visitors load catalog from server RAM cache and static catalog.json, preventing Firestore daily quota limits even during large ad campaigns.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  const res = (await adminFetch('/api/admin/sync-firestore', { method: 'POST' })) as {
+                    synced?: boolean;
+                  };
+                  await loadDashboard();
+                  onCatalogMutated();
+                  showToast(res.synced ? 'Firestore backup synced!' : 'No Firestore changes found');
+                }}
+                className="px-3.5 py-2 text-xs font-semibold bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 shrink-0"
+              >
+                Sync from Firestore Backup
+              </button>
+            </div>
+
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
               <div className="bg-white border border-neutral-200 rounded-xl p-4">
                 <p className="text-xs text-neutral-500">Total Revenue</p>
@@ -1012,7 +1076,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="button"
                   onClick={() => {
                     setProdForm(emptyProductForm());
-                    setSizesText('M, L, XL');
+                    setSizesText('');
                     setTab('add_product');
                   }}
                   className="px-4 py-2 bg-neutral-900 text-white text-xs font-semibold rounded-lg"
@@ -1127,7 +1191,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </h1>
               <button
                 type="button"
-                onClick={() => setProdForm(emptyProductForm())}
+                onClick={() => {
+                  setProdForm(emptyProductForm());
+                  setSizesText('');
+                }}
                 className="text-xs font-semibold text-neutral-600 hover:underline"
               >
                 Reset Form
@@ -1177,12 +1244,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               <div>
-                <label className="block text-xs font-semibold mb-1">Regular (৳)</label>
+                <label className="block text-xs font-semibold mb-1">Regular (৳) *</label>
                 <input
                   type="number"
-                  min={0}
-                  value={prodForm.regularPrice ?? 0}
-                  onChange={(e) => setProdForm({ ...prodForm, regularPrice: Number(e.target.value) })}
+                  required
+                  min={1}
+                  value={prodForm.regularPrice ?? ''}
+                  onChange={(e) =>
+                    setProdForm({
+                      ...prodForm,
+                      regularPrice: e.target.value === '' ? undefined : Number(e.target.value),
+                    })
+                  }
+                  placeholder="e.g. 1250"
                   className="w-full px-3 py-2 text-sm font-mono border border-neutral-300 rounded-lg"
                 />
               </div>
@@ -1191,8 +1265,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <input
                   type="number"
                   min={0}
-                  value={prodForm.salePrice ?? 0}
-                  onChange={(e) => setProdForm({ ...prodForm, salePrice: Number(e.target.value) })}
+                  value={prodForm.salePrice ?? ''}
+                  onChange={(e) =>
+                    setProdForm({
+                      ...prodForm,
+                      salePrice: e.target.value === '' ? undefined : Number(e.target.value),
+                    })
+                  }
+                  placeholder="e.g. 990"
                   className="w-full px-3 py-2 text-sm font-mono border border-neutral-300 rounded-lg"
                 />
               </div>
@@ -1201,8 +1281,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <input
                   type="number"
                   min={0}
-                  value={prodForm.wholesalePrice ?? 0}
-                  onChange={(e) => setProdForm({ ...prodForm, wholesalePrice: Number(e.target.value) })}
+                  value={prodForm.wholesalePrice ?? ''}
+                  onChange={(e) =>
+                    setProdForm({
+                      ...prodForm,
+                      wholesalePrice: e.target.value === '' ? undefined : Number(e.target.value),
+                    })
+                  }
+                  placeholder="Optional"
                   className="w-full px-3 py-2 text-sm font-mono border border-neutral-300 rounded-lg"
                 />
               </div>
@@ -1211,8 +1297,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <input
                   type="number"
                   min={0}
-                  value={prodForm.costPrice ?? 0}
-                  onChange={(e) => setProdForm({ ...prodForm, costPrice: Number(e.target.value) })}
+                  value={prodForm.costPrice ?? ''}
+                  onChange={(e) =>
+                    setProdForm({
+                      ...prodForm,
+                      costPrice: e.target.value === '' ? undefined : Number(e.target.value),
+                    })
+                  }
+                  placeholder="Optional"
                   className="w-full px-3 py-2 text-sm font-mono border border-neutral-300 rounded-lg"
                 />
               </div>
@@ -1221,8 +1313,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <input
                   type="number"
                   min={0}
-                  value={prodForm.stock ?? 0}
-                  onChange={(e) => setProdForm({ ...prodForm, stock: Number(e.target.value) })}
+                  value={prodForm.stock ?? ''}
+                  onChange={(e) =>
+                    setProdForm({
+                      ...prodForm,
+                      stock: e.target.value === '' ? undefined : Number(e.target.value),
+                    })
+                  }
+                  placeholder="e.g. 25"
                   className="w-full px-3 py-2 text-sm font-mono border border-neutral-300 rounded-lg"
                 />
               </div>
@@ -1230,12 +1328,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-semibold mb-1">Category</label>
+                <label className="block text-xs font-semibold mb-1">Category *</label>
                 <select
+                  required
                   value={prodForm.categorySlug || ''}
                   onChange={(e) => setProdForm({ ...prodForm, categorySlug: e.target.value })}
                   className="w-full px-3 py-2 text-sm border border-neutral-300 rounded-lg bg-white"
                 >
+                  <option value="">-- Select Category --</option>
                   {data.categories.map((c) => (
                     <option key={c.slug} value={c.slug}>
                       {c.nameEn}
@@ -1259,6 +1359,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={sizesText}
                   onChange={(e) => setSizesText(e.target.value)}
+                  placeholder="e.g. M, L, XL"
                   className="w-full px-3 py-2 text-sm font-mono border border-neutral-300 rounded-lg"
                 />
               </div>
@@ -1288,10 +1389,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   onClick={() =>
                     setProdForm({
                       ...prodForm,
-                      images: [
-                        ...(prodForm.images || []),
-                        { url: '', colorName: `Color ${(prodForm.images?.length || 0) + 1}` },
-                      ],
+                      images: [...(prodForm.images || []), { url: '', colorName: '' }],
                     })
                   }
                   className="px-3 py-1.5 text-xs font-semibold border border-neutral-300 rounded-lg hover:bg-neutral-100"
@@ -2942,6 +3040,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 ))}
               </div>
+            </div>
+
+            <div className="bg-white border border-neutral-200 rounded-xl p-6 space-y-3">
+              <h2 className="text-base font-bold text-neutral-900">
+                High-Traffic Ad Mode & Firestore Backup
+              </h2>
+              <p className="text-xs text-neutral-600">
+                Public visitors read from fast Express RAM cache + static catalog.json (0 Firestore reads per visitor), preventing daily quota exhaustion during heavy ad traffic.
+              </p>
+              <button
+                type="button"
+                onClick={async () => {
+                  const res = (await adminFetch('/api/admin/sync-firestore', { method: 'POST' })) as {
+                    synced?: boolean;
+                  };
+                  await loadDashboard();
+                  onCatalogMutated();
+                  showToast(res.synced ? 'Firestore backup synced!' : 'No Firestore changes found');
+                }}
+                className="px-4 py-2 bg-neutral-900 text-white text-xs font-semibold rounded-lg"
+              >
+                Sync from Firestore Backup
+              </button>
             </div>
           </div>
         )}

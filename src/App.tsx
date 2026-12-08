@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeftRight,
+  Check,
+  Copy,
   Globe,
   Heart,
   Menu,
@@ -30,6 +32,7 @@ import {
 import {
   auth,
   cancelFirestoreOrder,
+  checkGoogleRedirectResult,
   fetchUserOrdersFromFirestore,
   fetchUserProfileFromFirestore,
   saveUserProfileToFirestore,
@@ -110,6 +113,7 @@ export default function App() {
 
   const [announcementVisible, setAnnouncementVisible] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [toastMsg, setToastMsg] = useState('');
 
   // Firebase Customer Auth
   const [fbUser, setFbUser] = useState<User | null>(null);
@@ -119,6 +123,13 @@ export default function App() {
 
   // Secret footer click counter for Admin login trigger
   const secretClickRef = useRef<{ count: number; last: number }>({ count: 0, last: 0 });
+
+  const showAppToast = useCallback((msg: string) => {
+    setToastMsg(msg);
+    window.setTimeout(() => {
+      setToastMsg((prev) => (prev === msg ? '' : prev));
+    }, 3000);
+  }, []);
 
   const fetchLatestCatalog = useCallback(async () => {
     try {
@@ -191,8 +202,9 @@ export default function App() {
     }
   }, [catalog.settings?.brandName]);
 
-  // Firebase Auth listener
+  // Firebase Auth listener & mobile redirect completion
   useEffect(() => {
+    void checkGoogleRedirectResult();
     const unsub = onAuthStateChanged(auth, async (u) => {
       setFbUser(u);
       if (u) {
@@ -318,7 +330,7 @@ export default function App() {
 
   const handleSecretFooterClick = () => {
     const now = Date.now();
-    if (now - secretClickRef.current.last > 1800) {
+    if (now - secretClickRef.current.last > 2500) {
       secretClickRef.current = { count: 1, last: now };
     } else {
       secretClickRef.current = { count: secretClickRef.current.count + 1, last: now };
@@ -328,6 +340,40 @@ export default function App() {
       setRoute('admin');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+  };
+
+  const safeHref = (raw?: string): string => {
+    const s = String(raw || '').trim();
+    if (!s) return '#';
+    if (/^https?:\/\//i.test(s)) return s;
+    return '#';
+  };
+
+  const waClean =
+    (settings.socialConfig?.whatsapp || '8801604703820').replace(/[^\d]/g, '') || '8801604703820';
+  const waHref = `https://wa.me/${waClean}`;
+  const fbHref = safeHref(
+    settings.socialConfig?.facebook ||
+      'https://www.facebook.com/profile.php?id=61582416454164'
+  );
+  const ytHref = safeHref(
+    settings.socialConfig?.youtube || 'https://youtube.com/@msfashion20?si=FQeeDNKdNXFfzoZb'
+  );
+  const ttHref = safeHref(
+    settings.socialConfig?.tiktok ||
+      'https://www.tiktok.com/@msafashion20?_r=1&_t=ZS-9C3VcqcfDwy'
+  );
+  const bkashNum = settings.paymentConfig?.bkash?.accountNumber || '01789637029';
+  const nagadNum = settings.paymentConfig?.nagad?.accountNumber || '01604703820';
+
+  const copyPaymentNumber = (label: string, num: string) => {
+    if (!num) return;
+    navigator.clipboard
+      ?.writeText(num)
+      .then(() =>
+        showAppToast(lang === 'bn' ? `${label} নম্বর কপি হয়েছে: ${num}` : `${label} copied: ${num}`)
+      )
+      .catch(() => showAppToast(`${label}: ${num}`));
   };
 
   const totalCartCount = cart.reduce((s, c) => s + c.qty, 0);
@@ -738,52 +784,77 @@ export default function App() {
               </ul>
             </div>
 
-            <div className="space-y-2 text-sm">
+            <div className="space-y-3 text-sm">
               <h3 className="font-semibold text-neutral-900">
-                {lang === 'bn' ? 'সংযুক্ত থাকুন' : 'Connect'}
+                {lang === 'bn' ? 'সংযুক্ত থাকুন ও পেমেন্ট' : 'Connect & Pay'}
               </h3>
-              <div className="flex flex-wrap gap-3 text-xs text-neutral-600">
-                {settings.socialConfig.facebook && (
-                  <a
-                    href={settings.socialConfig.facebook}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-neutral-900"
-                  >
-                    Facebook
-                  </a>
-                )}
-                {settings.socialConfig.instagram && (
-                  <a
-                    href={settings.socialConfig.instagram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-neutral-900"
-                  >
-                    Instagram
-                  </a>
-                )}
-                {settings.socialConfig.tiktok && (
-                  <a
-                    href={settings.socialConfig.tiktok}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-neutral-900"
-                  >
-                    TikTok
-                  </a>
-                )}
-                {settings.socialConfig.youtube && (
-                  <a
-                    href={settings.socialConfig.youtube}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-neutral-900"
-                  >
-                    YouTube
-                  </a>
-                )}
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <a
+                  href={waHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg font-semibold bg-[#25D366] text-white hover:opacity-90 transition-opacity"
+                >
+                  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                  </svg>
+                  <span className="truncate">WhatsApp</span>
+                </a>
+                <a
+                  href={fbHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg font-semibold bg-[#1877F2] text-white hover:opacity-90 transition-opacity"
+                >
+                  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                  </svg>
+                  <span className="truncate">Facebook</span>
+                </a>
+                <a
+                  href={ytHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg font-semibold bg-[#FF0000] text-white hover:opacity-90 transition-opacity"
+                >
+                  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                  </svg>
+                  <span className="truncate">YouTube</span>
+                </a>
+                <a
+                  href={ttHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg font-semibold bg-neutral-900 text-white hover:opacity-90 transition-opacity"
+                >
+                  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
+                  </svg>
+                  <span className="truncate">TikTok</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => copyPaymentNumber('bKash', bkashNum)}
+                  className="inline-flex items-center justify-between gap-1 px-2.5 py-2 rounded-lg font-semibold bg-[#E2136E] text-white hover:opacity-90 transition-opacity text-left"
+                  title={`bKash: ${bkashNum}`}
+                >
+                  <span className="truncate">bKash · {bkashNum}</span>
+                  <Copy className="w-3 h-3 shrink-0" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => copyPaymentNumber('Nagad', nagadNum)}
+                  className="inline-flex items-center justify-between gap-1 px-2.5 py-2 rounded-lg font-semibold bg-[#F6921E] text-white hover:opacity-90 transition-opacity text-left"
+                  title={`Nagad: ${nagadNum}`}
+                >
+                  <span className="truncate">Nagad · {nagadNum}</span>
+                  <Copy className="w-3 h-3 shrink-0" />
+                </button>
               </div>
+              <p className="text-[11px] text-neutral-500">
+                WhatsApp: <span className="font-mono font-semibold text-neutral-700">01604703820</span>
+              </p>
             </div>
           </div>
 
@@ -927,6 +998,45 @@ export default function App() {
           onRemove={(id) => setCompareIds((prev) => prev.filter((x) => x !== id))}
           onOpenProduct={openProduct}
         />
+
+        {/* Floating Side WhatsApp & Facebook Buttons */}
+        <div
+          aria-label="Quick social contact"
+          className="fixed right-3 sm:right-5 bottom-5 z-40 flex flex-col gap-2.5"
+        >
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="WhatsApp 01604703820"
+            title="WhatsApp: 01604703820"
+            className="w-11 h-11 rounded-full bg-[#25D366] text-white shadow-lg hover:scale-105 transition-transform flex items-center justify-center"
+          >
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+            </svg>
+          </a>
+          <a
+            href={fbHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Facebook Page"
+            title="Facebook Page"
+            className="w-11 h-11 rounded-full bg-[#1877F2] text-white shadow-lg hover:scale-105 transition-transform flex items-center justify-center"
+          >
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+            </svg>
+          </a>
+        </div>
+
+        {/* App Toast Notification */}
+        {toastMsg && (
+          <div className="fixed left-4 bottom-5 z-50 bg-neutral-900 text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg flex items-center gap-2">
+            <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <span>{toastMsg}</span>
+          </div>
+        )}
       </div>
     </ErrorBoundary>
   );

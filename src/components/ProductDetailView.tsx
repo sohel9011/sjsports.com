@@ -180,7 +180,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
     const msg = encodeURIComponent(
       `Assalamu Alaikum SJ Sports!\nI want to order:\n*${title}* (${product.sku})\n${lines}\n*Total (${totalQty} pcs): ${formatBDT(totalAmount)}*`
     );
-    const cleanPhone = whatsappNumber.replace(/[^\d]/g, '') || '8801700000000';
+    const cleanPhone = whatsappNumber.replace(/[^\d]/g, '') || '8801604703820';
     window.open(`https://wa.me/${cleanPhone}?text=${msg}`, '_blank', 'noopener,noreferrer');
   };
 

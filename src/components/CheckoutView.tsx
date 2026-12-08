@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowLeft, CheckCircle2, MessageCircle, ShieldCheck, Tag } from 'lucide-react';
+import { ArrowLeft, Check, CheckCircle2, Copy, MessageCircle, ShieldCheck, Tag } from 'lucide-react';
 import type {
   CartItem,
   Language,
@@ -55,6 +55,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
+  const [copiedNum, setCopiedNum] = useState(false);
 
   const subtotal = useMemo(
     () => items.reduce((s, i) => s + i.unitPrice * i.qty, 0),
@@ -177,7 +178,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
         deliveryCharge
       )}\nTotal: ${formatBDT(grandTotal)}`
     );
-    const wa = settings.socialConfig.whatsapp.replace(/[^\d]/g, '') || '8801700000000';
+    const wa = settings.socialConfig.whatsapp.replace(/[^\d]/g, '') || '8801604703820';
     window.open(`https://wa.me/${wa}?text=${msg}`, '_blank', 'noopener,noreferrer');
   };
 
@@ -376,10 +377,27 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                   : settings.paymentConfig[paymentMethod]?.instructionsEn}
               </p>
               {settings.paymentConfig[paymentMethod]?.accountNumber && (
-                <p className="font-mono font-semibold text-neutral-900">
-                  {settings.paymentConfig[paymentMethod]?.accountName}:{' '}
-                  {settings.paymentConfig[paymentMethod]?.accountNumber}
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-neutral-200 rounded-lg px-3 py-2">
+                  <p className="font-mono font-semibold text-neutral-900">
+                    {settings.paymentConfig[paymentMethod]?.accountName}:{' '}
+                    {settings.paymentConfig[paymentMethod]?.accountNumber}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const num = settings.paymentConfig[paymentMethod]?.accountNumber || '';
+                      if (!num) return;
+                      navigator.clipboard?.writeText(num).then(() => {
+                        setCopiedNum(true);
+                        window.setTimeout(() => setCopiedNum(false), 2000);
+                      });
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md bg-neutral-900 text-white hover:bg-neutral-800"
+                  >
+                    {copiedNum ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedNum ? (lang === 'bn' ? 'কপি হয়েছে' : 'Copied') : (lang === 'bn' ? 'কপি করুন' : 'Copy')}</span>
+                  </button>
+                </div>
               )}
               {paymentMethod !== 'cod' && (
                 <input
